@@ -9,6 +9,7 @@
         "ext-json": "*",
         "ext-gd": "*",
         "ext-mbstring": "*",
+        "ext-openssl": "*",
         "gregwar/captcha": "^1.3",
         "smarty/smarty": "^5.9"
     },

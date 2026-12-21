@@ -162,13 +162,64 @@ final class HttpTest extends TestCase
         }
     }
 
-    public function testCaptchaReturnsJpegImage(): void
+    public function testCaptchaReturnsJpegAndSetsEncryptedCookie(): void
     {
         $response = HttpClient::request($this->baseUrl.'/captcha.php');
         self::assertNotNull($response);
         self::assertSame(200, $response->status);
         self::assertStringStartsWith('image/jpeg', $response->contentType);
         self::assertStringStartsWith("\xFF\xD8\xFF", $response->body);
+
+        $setCookie = $response->header('set-cookie');
+        self::assertNotNull($setCookie);
+        self::assertStringStartsWith('punbb_cookie_captcha=', $setCookie);
+        self::assertStringContainsString('HttpOnly', $setCookie);
+        self::assertStringContainsString('SameSite=Lax', $setCookie);
+        self::assertStringNotContainsString('PHPSESSID', $setCookie);
+    }
+
+    public function testErrorPageReturns500AndHidesDetailsWithoutDebug(): void
+    {
+        $response = HttpClient::request($this->baseUrl.'/download.php?aid=999999');
+        self::assertNotNull($response);
+        self::assertSame(500, $response->status);
+        self::assertStringContainsString('An error was encountered', $response->body);
+
+        $debug = \getenv('FORUM_DEBUG');
+        $debugEnabled = \is_string($debug) && \in_array(\strtolower($debug), ['1', 'true', 'yes', 'on'], true);
+        if (!$debugEnabled) {
+            self::assertStringNotContainsString('Failed query', $response->body);
+            self::assertStringNotContainsString('Database reported', $response->body);
+            self::assertStringNotContainsString(PUN_ROOT, $response->body);
+        }
+    }
+
+    public function testGuestUploadValidationReturnsMessagePage(): void
+    {
+        foreach (['/uploads.php', '/wap/uploads.php'] as $path) {
+            $response = HttpClient::postMultipart($this->baseUrl.$path, [
+                'act' => 'Upload',
+                'descr' => 'test',
+                'file' => new \CURLStringFile('test', 'test.txt', 'text/plain'),
+            ]);
+            self::assertNotNull($response, 'No response for '.$path);
+            self::assertSame(200, $response->status, 'Unexpected status for '.$path);
+            self::assertStringNotContainsString('Fatal error', $response->body);
+            self::assertStringNotContainsString('An error was encountered', $response->body);
+        }
+    }
+
+    public function testUploadPagesAcceptFilterQueryParameters(): void
+    {
+        foreach ([
+            '/uploads.php?nump=30&filter_file=test&filter_user=admin&filter_desc=x&sort=1&u=0&page=1',
+            '/wap/uploads.php?nump=30&filter_file=test&sort=1&u=0&page=1',
+        ] as $path) {
+            $response = HttpClient::request($this->baseUrl.$path);
+            self::assertNotNull($response, 'No response for '.$path);
+            self::assertSame(200, $response->status, 'Unexpected status for '.$path);
+            self::assertStringNotContainsString('Fatal error', $response->body);
+        }
     }
 
     public function testWapPagesUsePublicAssetUrlsAndDoNotLeakFilesystemPaths(): void

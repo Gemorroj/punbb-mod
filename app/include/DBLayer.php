@@ -21,15 +21,12 @@ class DBLayer
 
     public function __construct(string $db_host, string $db_username, string $db_password, string $db_name)
     {
-        try {
-            $link_id = \mysqli_connect($db_host, $db_username, $db_password, $db_name);
-        } catch (\mysqli_sql_exception) {
-            $link_id = false;
-        }
-
+        \mysqli_report(\MYSQLI_REPORT_ERROR | \MYSQLI_REPORT_STRICT);
+        $link_id = \mysqli_connect($db_host, $db_username, $db_password, $db_name);
         if (!$link_id) {
-            \error('Unable to connect to MySQL server. MySQL reported: '.\mysqli_connect_error(), __FILE__, __LINE__);
+            throw new mysqli_sql_exception(\mysqli_connect_error() ?: 'Unknown connection error');
         }
+        $link_id->set_charset('utf8mb4');
         $this->link_id = $link_id;
     }
 
@@ -42,7 +39,7 @@ class DBLayer
 
         try {
             $this->query_result = \mysqli_query($this->link_id, $sql);
-        } catch (\mysqli_sql_exception) {
+        } catch (mysqli_sql_exception) {
             $this->query_result = false;
         }
 

@@ -1,23 +1,28 @@
 <?php
 
+if (!\defined('PUN_ROOT')) {
+    exit;
+}
+
 // Composer
 require PUN_PROJECT_ROOT.'vendor/autoload.php';
-
-\session_name('punbb_captcha');
-\session_start();
+require PUN_ROOT.'include/functions.php';
+require PUN_ROOT.'config.php';
 
 $symbols = \str_split('23456789abcdegikpqsvxyz', 1);
 \array_push($symbols, ...$symbols);
 \shuffle($symbols);
-$_SESSION['captcha_keystring'] = $symbols[0].$symbols[1].$symbols[2].$symbols[3].$symbols[4];
+$captcha_string = $symbols[0].$symbols[1].$symbols[2].$symbols[3].$symbols[4];
 $addExtraSymbol = (bool) \random_int(0, 1);
 $width = 110;
 if ($addExtraSymbol) {
     $width = 130;
-    $_SESSION['captcha_keystring'] .= $symbols[5];
+    $captcha_string .= $symbols[5];
 }
 
-$builder = new Gregwar\Captcha\CaptchaBuilder($_SESSION['captcha_keystring']);
+\pun_captcha_set($captcha_string);
+
+$builder = new Gregwar\Captcha\CaptchaBuilder($captcha_string);
 $builder->build($width, 45);
 
 \header('Expires: Thu, 21 Jul 1977 07:30:00 GMT');

@@ -64,13 +64,19 @@
     {/if}
 {else}
     {if $upl_conf.p_upload == 1}
-        <form method="post" action="{$current_path}?" enctype="multipart/form-data">
+        <form method="get" action="{$current_path}">
             <div class="input">{$lang_uploads.Pages}
                 <select id="nump" name="nump">
                     {foreach from=$pages item=i}
                         <option value="{$i}"{if $s_nump == $i} selected="selected"{/if}>{$i}</option>
                     {/foreach}
                 </select>
+                <input type="hidden" name="cat" value="{$s_cat}"/>
+                <input type="hidden" name="filter_file" value="{$s_file|escape}"/>
+                <input type="hidden" name="filter_user" value="{$s_user|escape}"/>
+                <input type="hidden" name="filter_desc" value="{$s_desc|escape}"/>
+                <input type="hidden" name="sort" value="{$s_sort}"/>
+                <input type="hidden" name="u" value="{$s_u}"/>
                 <input type="submit" name="filter" value="{$lang_uploads.$Enable_filter}"/>
             </div>
         </form>
@@ -86,12 +92,12 @@
         <div class="con"><strong>{$flist}</strong></div>
         <div class="msg">{$lang_uploads.$Upload_warn}</div>
         <div class="in">
-            <a href="{$current_path}?u={$s_u}&amp;sort=1">{$lang_uploads.File}</a>|
-            <a href="{$current_path}?u={$s_u}&amp;sort=2">{$lang_uploads.Size}</a>|
-            <a href="{$current_path}?u={$s_u}&amp;sort=3">{$lang_uploads.$Posted_by}</a>|
-            <a href="{$current_path}?u={$s_u}&amp;sort=5">{$lang_uploads.Date}</a>|
-            <a href="{$current_path}?u={$s_u}&amp;sort=6">{$lang_uploads.Downloaded}</a>|
-            <a href="{$current_path}?u={$s_u}&amp;sort=7">{$lang_uploads.Desc}</a>
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=1">{$lang_uploads.File}</a>|
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=2">{$lang_uploads.Size}</a>|
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=3">{$lang_uploads.$Posted_by}</a>|
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=5">{$lang_uploads.Date}</a>|
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=6">{$lang_uploads.Downloaded}</a>|
+            <a href="{$current_path}?{$filter_query}&amp;u={$u_next}&amp;sort=7">{$lang_uploads.Desc}</a>
         </div>
     {/if}
 
@@ -116,7 +122,7 @@
     {if $cp > 1}
         <div class="con">{$lang_uploads.$Go_to_page}
             {foreach from=range(1, $cp) item=i}
-                {if ($i - 1) == $s_page}&#160;{$i}&#160;{else}<a href="{$current_path}?page={($i - 1)}">{$i}</a>{/if}
+                {if ($i - 1) == $s_page}&#160;{$i}&#160;{else}<a href="{$current_path}?{$filter_query}&amp;u={$s_u}&amp;sort={$s_sort}&amp;page={($i - 1)}">{$i}</a>{/if}
             {/foreach}
         </div>
     {/if}

@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
@@ -114,25 +113,10 @@ if (isset($_POST['form_sent'])) {
 
     // Image verifcation
     if (2 == $pun_user['g_post_replies']) {
-        \session_name('punbb_captcha');
-        \session_start();
-
-        // Make sure what they submitted is not empty
-        if (!\trim($_POST['req_image_'])) {
-            unset($_SESSION['captcha_keystring']);
+        $captcha_input = isset($_POST['req_image_']) ? \trim((string) $_POST['req_image_']) : '';
+        if ('' === $captcha_input || !\pun_captcha_verify($captcha_input)) {
             \wap_message($lang_post['Text mismatch']);
         }
-
-        if (!isset($_SESSION['captcha_keystring'])) {
-            unset($_SESSION['captcha_keystring']);
-            \wap_message($lang_common['Bad request']);
-        }
-        if ($_SESSION['captcha_keystring'] !== \strtolower(\trim($_POST['req_image_']))) {
-            unset($_SESSION['captcha_keystring']);
-            \wap_message($lang_post['Text mismatch']);
-        }
-
-        unset($_SESSION['captcha_keystring']);
     }
 
     if ($pun_config['o_antiflood'] && (!$_POST['form_t'] || $_POST['form_t'] > $_SERVER['REQUEST_TIME'] - $pun_config['o_antiflood_a'] || $_POST['form_t'] < $_SERVER['REQUEST_TIME'] - $pun_config['o_antiflood_b'])) {

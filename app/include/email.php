@@ -24,7 +24,8 @@ function is_valid_email($email)
  */
 function is_email_not_spammer($email)
 {
-    $data = @\file_get_contents('http://api.stopforumspam.org/api?f=json&email='.\rawurlencode($email));
+    $context = \stream_context_create(['http' => ['timeout' => 3]]);
+    $data = @\file_get_contents('http://api.stopforumspam.org/api?f=json&email='.\rawurlencode($email), false, $context);
     if (!$data) {
         return true;
     }
@@ -120,7 +121,9 @@ function pun_mail($to, $subject, $message, $reply = '')
 function server_parse($socket, $expected_response): void
 {
     do {
-        if (!($server_response = \fgets($socket, 256))) {
+        $server_response = \fgets($socket, 256);
+        $meta = \stream_get_meta_data($socket);
+        if (!$server_response || \strlen($server_response) < 4 || $meta['timed_out']) {
             \error('Could not get mail server response codes. Please contact the forum administrator.', __FILE__, __LINE__);
         }
     } while (' ' !== $server_response[3]);
@@ -172,6 +175,7 @@ function smtp_mail($to, $subject, $message, $headers = '')
     if (!($socket = \fsockopen($smtp_host, $smtp_port, $errno, $errstr, 15))) {
         \error('Could not connect to smtp host "'.$pun_config['o_smtp_host'].'" ('.$errno.') ('.$errstr.')', __FILE__, __LINE__);
     }
+    \stream_set_timeout($socket, 15);
 
     \server_parse($socket, '220');
 

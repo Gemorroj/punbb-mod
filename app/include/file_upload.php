@@ -587,9 +587,6 @@ function create_thumbnail($orig_fname, $thum_fname, $thumb_width = 100, $thumb_h
     \imagecopyresampled($thum_img, $orig_img, 0, 0, $src_x, $src_y, $width, $height, $size[0], $size[1]);
 
     \imagejpeg($thum_img, $thum_fname, $quality);
-    \flush();
-    \imagedestroy($orig_img);
-    \imagedestroy($thum_img);
 
     return true;
 }
@@ -600,7 +597,6 @@ function create_thumbnail($orig_fname, $thum_fname, $thumb_width = 100, $thumb_h
 **
 ** require_thumb_name - Compose name for thumbnail.
 ** require_thumb - Compose name for thumbnail and create it.
-** handle_thumb_tag - Make sure that thumbnail created at post pre-parse time
 ********************************************************************************
 */
 function require_thumb_name($aid, $width = 100, $height = 100, $do_cut = false)
@@ -620,32 +616,18 @@ function require_thumb($aid, $location, $width = 100, $height = 100, $do_cut = f
         $thum_path = \pun_public_path($thum_fname);
         if (!\is_file($thum_path)) {
             @\set_time_limit(10);
+            $tmp_path = $thum_path.'.'.\uniqid('', true).'.tmp';
             // if any error, create_thumbnail() will not call again, but
             // thumbnail will be copy of err_thumb.gif
-            \copy(\pun_public_path($pun_config['file_thumb_path'].'err_thumb.gif'), $thum_path);
-            \create_thumbnail($source, $thum_path, $width, $height, $do_cut);
+            @\copy(\pun_public_path($pun_config['file_thumb_path'].'err_thumb.gif'), $tmp_path);
+            \create_thumbnail($source, $tmp_path, $width, $height, $do_cut);
+            if (!@\rename($tmp_path, $thum_path)) {
+                @\unlink($tmp_path);
+            }
         }
 
         return $thum_fname;
     }
 
     return $pun_config['file_thumb_path'].'err_none.gif';
-}
-
-function handle_thumb_tag($aid)
-{
-    global $db;
-
-    $result = $db->query('SELECT location FROM '.$db->prefix.'attachments WHERE id='.$aid);
-    if (!$result) {
-        \error('Unable to fetch attachment', __FILE__, __LINE__, $db->error());
-    }
-    if ($db->num_rows($result)) {
-        $width = $GLOBALS['pun_config']['file_preview_width'];
-        $height = $GLOBALS['pun_config']['file_preview_height'];
-        [$location] = $db->fetch_row($result);
-        \require_thumb($aid, $location, $width, $height);
-    }
-
-    return '::thumb'.$aid.'::'; // really tag not translated :)
 }

@@ -3,8 +3,12 @@
 // Record the start time (will be used to calculate the generation time for the page)
 $pun_start = \microtime(true);
 
-// Enable DEBUG mode by removing // from the following line
-\define('PUN_DEBUG', 1);
+// Enable DEBUG mode with FORUM_DEBUG=1
+$pun_debug = \getenv('FORUM_DEBUG');
+if (\is_string($pun_debug) && \in_array(\strtolower($pun_debug), ['1', 'true', 'yes', 'on'], true)) {
+    \define('PUN_DEBUG', 1);
+}
+unset($pun_debug);
 
 // This displays all executed queries in the page footer.
 // DO NOT enable this in a production environment!
@@ -33,6 +37,37 @@ require_once PUN_ROOT.'config.php';
 // If PUN isn't defined, config.php is missing or corrupt
 if (!\defined('PUN')) {
     exit('DEBUG MODE');
+}
+
+if ('cli' !== \PHP_SAPI) {
+    \set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+        if (!(\error_reporting() & $severity)) {
+            return false;
+        }
+        \error_log(\sprintf('PHP error [%d]: %s in %s:%d', $severity, $message, $file, $line));
+
+        return !\in_array($severity, [\E_USER_ERROR, \E_RECOVERABLE_ERROR], true);
+    });
+
+    \set_exception_handler(static function (Throwable $e): void {
+        \error('Uncaught '.$e::class.': '.$e->getMessage(), $e->getFile(), $e->getLine());
+    });
+
+    \register_shutdown_function(static function (): void {
+        $error = \error_get_last();
+        if (!$error || !\in_array($error['type'], [\E_ERROR, \E_PARSE, \E_CORE_ERROR, \E_COMPILE_ERROR, \E_USER_ERROR], true)) {
+            return;
+        }
+        \error_log(\sprintf('PHP fatal [%d]: %s in %s:%d', $error['type'], $error['message'], $error['file'], $error['line']));
+        if (!\headers_sent()) {
+            \http_response_code(500);
+            \header('Content-Type: text/html; charset=UTF-8');
+        }
+        while (\ob_get_level() > 0) {
+            @\ob_end_clean();
+        }
+        echo 'Internal Server Error';
+    });
 }
 
 // Make sure PHP reports all errors except E_NOTICE. PunBB supports E_ALL, but a lot of scripts it may interact with, do not.

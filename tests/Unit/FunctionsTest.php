@@ -13,9 +13,9 @@ final class FunctionsTest extends TestCase
 
     public function testPunPublicPathPrefixesPublicRoot(): void
     {
-        self::assertSame(PUN_PUBLIC_ROOT, pun_public_path());
-        self::assertSame(PUN_PUBLIC_ROOT.'style/app.css', pun_public_path('style/app.css'));
-        self::assertSame(PUN_PUBLIC_ROOT.'img/avatars/1.png', pun_public_path('/img/avatars/1.png'));
+        self::assertSame(PUN_PUBLIC_ROOT, \pun_public_path());
+        self::assertSame(PUN_PUBLIC_ROOT.'style/app.css', \pun_public_path('style/app.css'));
+        self::assertSame(PUN_PUBLIC_ROOT.'img/avatars/1.png', \pun_public_path('/img/avatars/1.png'));
     }
 
     public function testPunPublicUrlBuildsUrlsFromConfiguredBaseUrl(): void
@@ -25,9 +25,28 @@ final class FunctionsTest extends TestCase
 
         try {
             $pun_config = ['o_base_url' => 'https://forum.example.test/'];
-            self::assertSame('https://forum.example.test', pun_public_url());
-            self::assertSame('https://forum.example.test/style/app.css', pun_public_url('style/app.css'));
-            self::assertSame('https://forum.example.test/img/smilies/smile.png', pun_public_url('/img/smilies/smile.png'));
+            self::assertSame('https://forum.example.test', \pun_public_url());
+            self::assertSame('https://forum.example.test/style/app.css', \pun_public_url('style/app.css'));
+            self::assertSame('https://forum.example.test/img/smilies/smile.png', \pun_public_url('/img/smilies/smile.png'));
+        } finally {
+            $pun_config = $previous;
+        }
+    }
+
+    public function testOnlineRefreshIntervalDependsOnTimeoutOnline(): void
+    {
+        global $pun_config;
+        $previous = $pun_config ?? null;
+
+        try {
+            $pun_config = ['o_timeout_online' => '20'];
+            self::assertSame(10, \pun_online_refresh_interval());
+
+            $pun_config = ['o_timeout_online' => '500'];
+            self::assertSame(30, \pun_online_refresh_interval());
+
+            $pun_config = ['o_timeout_online' => '1'];
+            self::assertSame(1, \pun_online_refresh_interval());
         } finally {
             $pun_config = $previous;
         }

@@ -13,7 +13,7 @@ $db_prefix = null;
 $cookie_name = 'punbb_cookie';
 $cookie_domain = '';
 $cookie_path = '/';
-$cookie_secure = 0;
-$cookie_seed = 'change me';
+$cookie_secure = (int) (\getenv('FORUM_COOKIE_SECURE') ?: 0);
+$cookie_seed = \getenv('FORUM_COOKIE_SEED') ?: 'change me';
 
 \define('PUN', 1);

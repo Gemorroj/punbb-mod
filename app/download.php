@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
@@ -8,7 +7,7 @@ if (!$pun_user['g_read_board']) {
 }
 
 if (!isset($_GET['aid'])) {
-    \error('Invalid image parameters', __FILE__, __LINE__);
+    \message($lang_common['Bad request']);
 }
 $aid = (int) $_GET['aid'];
 
@@ -48,7 +47,7 @@ $is_image = \preg_match('/^image\/(?:.*)$/i', $mime);
 if (!$can_download && !($poster_id == $pun_user['id'])) {
     if ($is_image) {
         // show noaccess icon instead of image
-        \download(pun_public_path($pun_config['file_thumb_path'].'err_access.gif'), 'err_access.gif', 'image/gif');
+        \download(\pun_public_path($pun_config['file_thumb_path'].'err_access.gif'), 'err_access.gif', 'image/gif');
     } else {
         \message('Access denied');
     }

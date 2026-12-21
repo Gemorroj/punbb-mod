@@ -37,6 +37,31 @@ final class HttpClient
             \CURLOPT_NOBODY => 'HEAD' === $method,
         ]);
 
+        return self::execute($ch);
+    }
+
+    public static function postMultipart(string $url, array $fields): ?HttpResponse
+    {
+        $ch = \curl_init($url);
+        if (false === $ch) {
+            return null;
+        }
+
+        \curl_setopt_array($ch, [
+            \CURLOPT_RETURNTRANSFER => true,
+            \CURLOPT_HEADER => true,
+            \CURLOPT_FOLLOWLOCATION => false,
+            \CURLOPT_CONNECTTIMEOUT => 2,
+            \CURLOPT_TIMEOUT => 10,
+            \CURLOPT_POST => true,
+            \CURLOPT_POSTFIELDS => $fields,
+        ]);
+
+        return self::execute($ch);
+    }
+
+    private static function execute(\CurlHandle $ch): ?HttpResponse
+    {
         $response = \curl_exec($ch);
         if (false === $response) {
             return null;

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "afac6a007c01702eb76318f31ee6b31a",
+    "content-hash": "76f19608b38d0dcc55f3f2c02c66050a",
     "packages": [
         {
             "name": "gregwar/captcha",
@@ -4426,7 +4426,8 @@
         "ext-mysqli": "*",
         "ext-json": "*",
         "ext-gd": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-openssl": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

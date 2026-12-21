@@ -1,30 +1,5 @@
 <?php
 
-// Determine what locale to use
-switch (\PHP_OS) {
-    case 'WINNT':
-    case 'WIN32':
-        $locale = 'russian';
-
-        break;
-
-    case 'FreeBSD':
-    case 'NetBSD':
-    case 'OpenBSD':
-        $locale = 'ru_RU.utf-8';
-
-        break;
-
-    default:
-        $locale = 'ru_RU';
-
-        break;
-}
-
-// Attempt to set the locale
-\setlocale(\LC_CTYPE, $locale);
-\setlocale(\LC_TIME, $locale);
-
 // FIX UTF REGULAR EXPRESSIONS BUG BEGIN
 \define('ALPHANUM', '[:punct:]а-яА-ЯёЁ\w'); // [:alnum:]
 // FIX UTF REGULAR EXPRESSIONS BUG END

@@ -27,18 +27,12 @@
 * PHP >= 8.6
 
 ### Установка:
-Права на директории `app/uploaded/`, `app/uploads/`, `public/img/avatars/`, `public/img/thumb/` - 777
+Подробная инструкция для ручной установки на сервер (FrankenPHP, MySQL, systemd) — в [`INSTALL.md`](INSTALL.md).
 
-Права на директории `app/include/template/wap/new_line/cache/`, `app/include/template/wap/new_line/compiled/`, `app/include/template/wap/wap/cache/`, `app/include/template/wap/wap/compiled/`, `app/include/template/wap/xwab/cache/`, `app/include/template/wap/xwab/compiled/` - 777
+Кратко: создайте базу данных, задайте параметры подключения в `app/config.php` (или через переменные окружения `FORUM_DB_*`), выполните из корня проекта `php bin/install.php` (базовый URL можно задать переменной `FORUM_BASE_URL`, по умолчанию `http://localhost`).
+Веб-сервер должен смотреть в каталог `public/`.
 
-
-Создаем базу данных, вписываем в файл app/config.php данные от базы (название, логин/пароль с доступом а БД)
-
-Для установки вне Docker выполните из корня проекта `php bin/install.php` (базовый URL можно задать переменной `FORUM_BASE_URL`, по умолчанию `http://localhost`).
-
-Веб-сервер должен смотреть в каталог public/.
-
-После установки не забудьте в профиле поменять пароль админа. Скрипты `bin/install.php` и `bin/update.php` предназначены только для запуска из CLI.
+После установки не забудьте поменять пароль админа. Скрипты `bin/install.php` и `bin/update.php` предназначены только для запуска из CLI.
 
 ### Авторизация:
 * Логин: Admin
@@ -52,6 +46,8 @@
 Для обновления выполните `php bin/update.php` (в Docker: `docker compose exec -T php php bin/update.php`); существующие таблицы и данные БД сохраняются.
 
 ### Локальная разработка в Docker
+
+Docker Compose предназначен только для локальной разработки. Для продакшена используйте ручную установку по [`INSTALL.md`](INSTALL.md).
 
 Для локального запуска используется FrankenPHP с PHP 8.6 в classic mode и MySQL 8.4.
 При первом запуске контейнер `init` устанавливает Composer-зависимости и создаёт схему форума через `bin/install.php`.

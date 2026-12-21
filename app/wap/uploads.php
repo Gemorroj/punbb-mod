@@ -1,6 +1,5 @@
 <?php
 
-
 require_once PUN_ROOT.'include/common.php';
 
 // Наверно лучше сделать для конкретного действия отдельный шаблон.
@@ -12,68 +11,36 @@ require_once PUN_ROOT.'include/common.php';
 */
 \define('MAX_DIR_UPLOAD', 100);
 
-\session_name('punbb_upload');
-\session_start();
+$s_nump = isset($_GET['nump']) ? (int) $_GET['nump'] : 20;
+$s_cat = isset($_GET['cat']) ? (int) $_GET['cat'] : 0;
+$s_file = isset($_GET['filter_file']) && \is_string($_GET['filter_file']) ? \trim($_GET['filter_file']) : '';
+$s_user = isset($_GET['filter_user']) && \is_string($_GET['filter_user']) ? \trim($_GET['filter_user']) : '';
+$s_desc = isset($_GET['filter_desc']) && \is_string($_GET['filter_desc']) ? \trim($_GET['filter_desc']) : '';
+$s_sort = isset($_GET['sort']) ? (int) $_GET['sort'] : 5;
+$s_u = isset($_GET['u']) ? ((int) $_GET['u'] ? 1 : 0) : 1;
+$s_page = isset($_GET['page']) ? (int) $_GET['page'] : 0;
 
-// is it first time we run uploader?
-if (!isset($_SESSION['firsttime'])) {
-    // yep - init values
-    $_SESSION['firsttime'] = true;
-    $_SESSION['nump'] = 20;
-    $_SESSION['cat'] = 0;
-    $_SESSION['file'] = '';
-    $_SESSION['user'] = '';
-    $_SESSION['desc'] = '';
-
-    $_SESSION['sort'] = 5;
-    $_SESSION['u'] = 1;
-    $_SESSION['page'] = 0;
-} else {
-    if (isset($_POST['nump'])) {
-        $_SESSION['nump'] = $_POST['nump'];
-    }
-    if (isset($_POST['cat'])) {
-        $_SESSION['cat'] = $_POST['cat'];
-    }
-    if (isset($_POST['file'])) {
-        $_SESSION['file'] = $_POST['file'];
-    }
-    if (isset($_POST['user'])) {
-        $_SESSION['user'] = $_POST['user'];
-    }
-    if (isset($_POST['desc'])) {
-        $_SESSION['desc'] = $_POST['desc'];
-    }
-    if (isset($_GET['sort'])) {
-        $_SESSION['sort'] = $_GET['sort'];
-    }
-    if (isset($_GET['u'])) {
-        $_SESSION['u'] = !$_SESSION['u'];
-    }
-    if (isset($_REQUEST['page'])) {
-        $_SESSION['page'] = $_REQUEST['page'];
-    }
-}
-// setup locale variables
-
-$s_nump = $_SESSION['nump'];
-$s_cat = $_SESSION['cat'];
-$s_file = $_SESSION['file'];
-$s_user = $_SESSION['user'];
-$s_desc = $_SESSION['desc'];
-
-$s_sort = $_SESSION['sort'];
-$s_u = $_SESSION['u'];
-$s_page = $_SESSION['page'];
-
-// //////////// lets do some checks - you never know what there will be...
 if ($s_page < 0) {
     $s_page = 0;
 }
 if ($s_nump < 5 || $s_nump > 200) {
-    $nump = 10;
+    $s_nump = 10;
 }
-// ///////////////////////////////////////
+
+$filter_params = ['nump' => $s_nump];
+if ($s_cat) {
+    $filter_params['cat'] = $s_cat;
+}
+if ('' !== $s_file) {
+    $filter_params['filter_file'] = $s_file;
+}
+if ('' !== $s_user) {
+    $filter_params['filter_user'] = $s_user;
+}
+if ('' !== $s_desc) {
+    $filter_params['filter_desc'] = $s_desc;
+}
+$filter_query = \http_build_query($filter_params, '', '&amp;');
 
 // Check permissions
 $upl_conf = $db->fetch_assoc($db->query('SELECT * FROM '.$db->prefix.'uploads_conf WHERE g_id = '.$pun_user['g_id']));
@@ -155,33 +122,51 @@ if (isset($_GET['uploadit'])) {
     }
 } elseif (isset($_POST['act'])) {
     // try to upload a file
-    $temp_name = $_FILES['file']['tmp_name'];
-    $file_name = $_FILES['file']['name'];
-    $file_type = $_FILES['file']['type'];
-    $file_size = @\round($_FILES['file']['size'] / 1024);
-
-    $result = $_FILES['file']['error'];
     if (1 != $upl_conf['p_upload']) {
-        \error($lang_uploads['Not allowed'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Not allowed']);
+    }
+    if (!isset($_FILES['file']) || !\is_array($_FILES['file']) || !isset($_FILES['file']['error']) || !\is_int($_FILES['file']['error'])) {
+        \wap_message($lang_uploads['Err no file']);
     }
 
+    $upload_error = $_FILES['file']['error'];
+    if (\UPLOAD_ERR_NO_FILE === $upload_error) {
+        \wap_message($lang_uploads['Err no file']);
+    }
+    if (\UPLOAD_ERR_INI_SIZE === $upload_error || \UPLOAD_ERR_FORM_SIZE === $upload_error) {
+        \wap_message($lang_uploads['Err file big']);
+    }
+    if (\UPLOAD_ERR_OK !== $upload_error) {
+        \wap_message($lang_uploads['Err file couldnot']);
+    }
+
+    $temp_name = $_FILES['file']['tmp_name'] ?? '';
+    $file_name = isset($_FILES['file']['name']) && \is_string($_FILES['file']['name']) ? $_FILES['file']['name'] : '';
+    $file_size = \round(((int) ($_FILES['file']['size'] ?? 0)) / 1024);
+
+    $result = $db->query('SELECT COALESCE(SUM(`size`), 0) FROM `'.$db->prefix.'uploaded`');
+    if (!$result) {
+        \error('Unable to calculate uploaded files size', __FILE__, __LINE__, $db->error());
+    }
+    $uploaded_size = (float) $db->result($result);
+
     // Here could be check of MAX_DIR_UPLOAD > 100 Mbytes, for example
-    if (\round((\dir_size(PUN_ROOT.'uploaded') + $file_size) / 1048576) > MAX_DIR_UPLOAD) {
-        \error('The directory is full. Contact administrator, please.', __FILE__, __LINE__, $db->error());
+    if (($uploaded_size + $file_size) > MAX_DIR_UPLOAD * 1024) {
+        \wap_message('The directory is full. Contact administrator, please.');
     } elseif (!$file_name) {
-        \error($lang_uploads['Err no file'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err no file']);
     } elseif (\file_exists(PUN_ROOT.'uploaded/'.$file_name)) {
-        \error($lang_uploads['Err file exists'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err file exists']);
     } elseif ($file_size > $upl_conf['u_fsize']) {
-        \error($lang_uploads['Err file big'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err file big']);
     } elseif (!\in_array('.'.\strtolower(\pathinfo($file_name, \PATHINFO_EXTENSION)), \explode(' ', $exts), true)) {
-        \error($lang_uploads['Err file type'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err file type']);
     } elseif (\mb_strlen($file_name) > 255) {
-        \error($lang_uploads['Err file name big'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err file name big']);
     } else {
         // file matches
         if (!\move_uploaded_file($temp_name, PUN_ROOT.'uploaded/'.$file_name) || !\is_file(PUN_ROOT.'uploaded/'.$file_name)) {
-            \error('{'.\pun_htmlspecialchars($file_name).'} - '.$lang_uploads['Err file couldnot'], __FILE__, __LINE__, $db->error());
+            \error('{'.\pun_htmlspecialchars($file_name).'} - '.$lang_uploads['Err file couldnot'], __FILE__, __LINE__);
         }
 
         // lets deal with description
@@ -195,6 +180,7 @@ if (isset($_GET['uploadit'])) {
             )
         ');
         if (!$result) {
+            @\unlink(PUN_ROOT.'uploaded/'.$file_name);
             \error('Unable to add upload data', __FILE__, __LINE__, $db->error());
         }
     }
@@ -203,7 +189,7 @@ if (isset($_GET['uploadit'])) {
     $delfile = \str_replace(['/', '\\'], '_', $delfile); // убираем слэши и бэкслэши, которые могут использоваться в Lin-Win в качестве пути
 
     if ((1 != $upl_conf['p_delete']) && (1 != $upl_conf['p_globaldelete'])) {
-        \error($lang_uploads['Not allowed'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Not allowed']);
     }
     if (!$upl_conf['p_globaldelete']) {
         $result = $db->query('SELECT uid FROM '.$db->prefix.'uploaded WHERE file=\''.$db->escape($delfile).'\' AND uid = '.$pun_user['id'].' LIMIT 1');
@@ -211,14 +197,16 @@ if (isset($_GET['uploadit'])) {
             \error('Error getting this file', __FILE__, __LINE__, $db->error());
         }
         if (!$db->fetch_assoc($result)) {
-            \error($lang_uploads['Not allowed'], __FILE__, __LINE__, $db->error());
+            \wap_message($lang_uploads['Not allowed']);
         }
     }
 
     if (!\file_exists(PUN_ROOT.'uploaded/'.$delfile)) {
-        \error($lang_uploads['Err file not found'], __FILE__, __LINE__, $db->error());
+        \wap_message($lang_uploads['Err file not found']);
     } else {
-        @\unlink(PUN_ROOT.'uploaded/'.$delfile);
+        if (!@\unlink(PUN_ROOT.'uploaded/'.$delfile)) {
+            \error('Unable to delete uploaded file', __FILE__, __LINE__);
+        }
         $result = $db->query('DELETE FROM '.$db->prefix.'uploaded WHERE file=\''.$db->escape($delfile).'\'');
         if (!$result) {
             \error('Unable to delete file from table', __FILE__, __LINE__, $db->error());
@@ -312,26 +300,6 @@ if (isset($_GET['uploadit'])) {
     }
 }
 
-// Get dir size
-function dir_size($dir)
-{
-    $sz = 0;
-    if ($str = @\opendir($dir)) {
-        while (false !== ($fnm = \readdir($str))) {
-            if ('.' != $fnm[0]) {
-                if (\is_file($dir.'/'.$fnm)) {
-                    $sz += \filesize($dir.'/'.$fnm);
-                } elseif (\is_dir($dir.'/'.$fnm)) {
-                    $sz += \dir_size($dir.'/'.$fnm);
-                }
-            }
-        }
-    }
-    \closedir($str);
-
-    return $sz;
-}
-
 // + Language
 require_once PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
 // string #97 $lang_uploads
@@ -348,11 +316,18 @@ $smarty->assign('file_name', @$file_name);
 $smarty->assign('delfile', @$delfile);
 $smarty->assign('pages', @$pages);
 $smarty->assign('s_nump', $s_nump);
+$smarty->assign('s_cat', $s_cat);
+$smarty->assign('s_file', $s_file);
+$smarty->assign('s_user', $s_user);
+$smarty->assign('s_desc', $s_desc);
+$smarty->assign('s_sort', $s_sort);
 $smarty->assign('s_page', $s_page);
 $smarty->assign('flist', @$flist);
 $smarty->assign('files', @$files);
 $smarty->assign('cp', @$cp);
-$smarty->assign('s_u', @$s_u);
+$smarty->assign('s_u', $s_u);
+$smarty->assign('u_next', $s_u ? 0 : 1);
+$smarty->assign('filter_query', $filter_query);
 // $smarty->assign('',           $);
 
 $smarty->display('uploads.tpl');

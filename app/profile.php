@@ -348,44 +348,40 @@ if ('change_pass' == $action) {
                     $lang_profile['bytes'].'.');
             }
 
-            // Determine type
-            $extensions = null;
-            if ('image/gif' == $uploaded_file['type']) {
-                $extensions = ['.gif', '.jpg', '.png'];
-            } elseif ('image/jpeg' == $uploaded_file['type'] || 'image/pjpeg' == $uploaded_file['type']) {
-                $extensions = ['.jpg', '.gif', '.png'];
-            } else {
-                $extensions = ['.png', '.gif', '.jpg'];
-            }
-
             // Move the file to the avatar directory. We do this before checking the width/height to circumvent open_basedir restrictions.
             if (!@\move_uploaded_file($uploaded_file['tmp_name'], PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp')) {
                 \message($lang_profile['Move failed'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
             }
 
             // Now check the width/height
-            [$width, $height, $type] = \getimagesize(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].
-                '/'.$id.'.tmp');
+            $image_info = @\getimagesize(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp');
+            if (false === $image_info) {
+                @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp');
+                \message($lang_profile['Bad type']);
+            }
+            [$width, $height, $type] = $image_info;
+            $extensions = [1 => '.gif', 2 => '.jpg', 3 => '.png'];
             if (!$width || !$height || $width > $pun_config['o_avatars_width'] || $height >
                 $pun_config['o_avatars_height']
             ) {
                 @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp');
                 \message($lang_profile['Too wide or high'].' '.$pun_config['o_avatars_width'].
                     'x'.$pun_config['o_avatars_height'].' '.$lang_profile['pixels'].'.');
-            } elseif (1 == $type && 'image/gif' != $uploaded_file['type']) {
-                // Prevent dodgy uploads
+            } elseif (!isset($extensions[$type])) {
                 @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp');
                 \message($lang_profile['Bad type']);
             }
 
+            $extension = $extensions[$type];
+
             // Delete any old avatars and put the new one in place
-            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.$extensions[0]);
-            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.$extensions[1]);
-            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.$extensions[2]);
+            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.gif');
+            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.jpg');
+            @\unlink(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.png');
             @\rename(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.tmp', PUN_PUBLIC_ROOT.
-                $pun_config['o_avatars_dir'].'/'.$id.$extensions[0]);
+                $pun_config['o_avatars_dir'].'/'.$id.$extension);
             @\chmod(
-                PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.$extensions[0],
+                PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.$extension,
                 0o644
             );
         } else {
@@ -1088,11 +1084,11 @@ if (isset($_GET['preview']) || ($pun_user['id'] != $id && ($pun_user['g_id'] >
     if (1 == $pun_config['o_avatars']) {
         if (1 == $user['use_avatar']) {
             if ($img_size = @\getimagesize(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.gif')) {
-                $avatar_field = '<img src="'.pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.gif').'" '.$img_size[3].' alt="" />';
+                $avatar_field = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.gif').'" '.$img_size[3].' alt="" />';
             } elseif ($img_size = @\getimagesize(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.jpg')) {
-                $avatar_field = '<img src="'.pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.jpg').'" '.$img_size[3].' alt="" />';
+                $avatar_field = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.jpg').'" '.$img_size[3].' alt="" />';
             } elseif ($img_size = @\getimagesize(PUN_PUBLIC_ROOT.$pun_config['o_avatars_dir'].'/'.$id.'.png')) {
-                $avatar_field = '<img src="'.pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.png').'" '.$img_size[3].' alt="" />';
+                $avatar_field = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.png').'" '.$img_size[3].' alt="" />';
             } else {
                 $avatar_field = $lang_profile['No avatar'];
             }
@@ -1671,7 +1667,7 @@ if (isset($_GET['preview']) || ($pun_user['id'] != $id && ($pun_user['g_id'] >
 <legend>'.$lang_profile['Avatar legend'].'</legend>
 <div class="infldset">';
             if (isset($avatar_format)) {
-                echo '<img src="'.pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.'.$avatar_format).'" '.$img_size[3].' alt="" />';
+                echo '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$id.'.'.$avatar_format).'" '.$img_size[3].' alt="" />';
             }
             echo '<p>'.$lang_profile['Avatar info'].'</p>
 <div class="rbox">

@@ -7,7 +7,8 @@
  */
 function is_ip_not_spammer($ip)
 {
-    $data = @\file_get_contents('http://api.stopforumspam.org/api?f=json&ip='.\rawurlencode($ip));
+    $context = \stream_context_create(['http' => ['timeout' => 3]]);
+    $data = @\file_get_contents('http://api.stopforumspam.org/api?f=json&ip='.\rawurlencode($ip), false, $context);
     if (!$data) {
         return true;
     }
@@ -135,8 +136,10 @@ function check_cookie(&$pun_user): void
                     $pun_user['last_visit'] = $pun_user['logged'];
                 }
 
-                $idle_sql = (1 == $pun_user['idle']) ? ', idle=0' : '';
-                $db->query('UPDATE '.$db->prefix.'online SET logged='.$_SERVER['REQUEST_TIME'].$idle_sql.' WHERE user_id='.$pun_user['id']) || \error('Unable to update online list', __FILE__, __LINE__, $db->error());
+                if ($pun_user['logged'] < ($_SERVER['REQUEST_TIME'] - \pun_online_refresh_interval()) || 1 == $pun_user['idle']) {
+                    $idle_sql = (1 == $pun_user['idle']) ? ', idle=0' : '';
+                    $db->query('UPDATE '.$db->prefix.'online SET logged='.$_SERVER['REQUEST_TIME'].$idle_sql.' WHERE user_id='.$pun_user['id']) || \error('Unable to update online list', __FILE__, __LINE__, $db->error());
+                }
             }
         }
 
@@ -144,6 +147,13 @@ function check_cookie(&$pun_user): void
     } else {
         \set_default_user();
     }
+}
+
+function pun_online_refresh_interval(): int
+{
+    global $pun_config;
+
+    return \min(30, \max(1, (int) (((int) $pun_config['o_timeout_online']) / 2)));
 }
 
 //
@@ -176,7 +186,7 @@ function set_default_user(): void
         $pun_user['logged'] = $_SERVER['REQUEST_TIME'];
 
         $db->query('REPLACE INTO '.$db->prefix.'online (user_id, ident, logged) VALUES(1, \''.$db->escape($remote_addr).'\', '.$pun_user['logged'].')') || \error('Unable to insert into online list', __FILE__, __LINE__, $db->error());
-    } else {
+    } elseif ($pun_user['logged'] < ($_SERVER['REQUEST_TIME'] - \pun_online_refresh_interval())) {
         $db->query('UPDATE '.$db->prefix.'online SET logged='.$_SERVER['REQUEST_TIME'].' WHERE ident=\''.$db->escape($remote_addr).'\'') || \error('Unable to update online list', __FILE__, __LINE__, $db->error());
     }
 
@@ -204,6 +214,110 @@ function pun_setcookie($user_id, $password_hash, $expire)
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+}
+
+function pun_captcha_cookie_name(): string
+{
+    global $cookie_name;
+
+    return ($cookie_name ?: 'punbb_cookie').'_captcha';
+}
+
+function pun_captcha_set(string $code, int $ttl = 600): void
+{
+    global $cookie_path, $cookie_domain, $cookie_secure, $cookie_seed;
+
+    $iv = \random_bytes(12);
+    $tag = '';
+    $ciphertext = \openssl_encrypt(
+        (\time() + $ttl).'|'.$code,
+        'aes-256-gcm',
+        \hash('sha256', (string) $cookie_seed, true),
+        \OPENSSL_RAW_DATA,
+        $iv,
+        $tag
+    );
+    if (false === $ciphertext) {
+        return;
+    }
+
+    $value = \rtrim(\strtr(\base64_encode($iv.$tag.$ciphertext), '+/', '-_'), '=');
+    $name = \pun_captcha_cookie_name();
+    \setcookie($name, $value, [
+        'expires' => \time() + $ttl,
+        'path' => $cookie_path,
+        'domain' => $cookie_domain,
+        'secure' => (bool) $cookie_secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    $_COOKIE[$name] = $value;
+}
+
+function pun_captcha_get(): ?string
+{
+    global $cookie_seed;
+
+    $raw = $_COOKIE[\pun_captcha_cookie_name()] ?? '';
+    if (!\is_string($raw) || '' === $raw) {
+        return null;
+    }
+
+    $raw = \strtr($raw, '-_', '+/');
+    $raw .= \str_repeat('=', (4 - \strlen($raw) % 4) % 4);
+    $data = \base64_decode($raw, true);
+    if (false === $data || \strlen($data) < 29) {
+        return null;
+    }
+
+    $iv = \substr($data, 0, 12);
+    $tag = \substr($data, 12, 16);
+    $ciphertext = \substr($data, 28);
+    $plaintext = \openssl_decrypt(
+        $ciphertext,
+        'aes-256-gcm',
+        \hash('sha256', (string) $cookie_seed, true),
+        \OPENSSL_RAW_DATA,
+        $iv,
+        $tag
+    );
+    if (false === $plaintext) {
+        return null;
+    }
+
+    $parts = \explode('|', $plaintext, 2);
+    if (2 !== \count($parts) || (int) $parts[0] < \time()) {
+        return null;
+    }
+
+    return $parts[1];
+}
+
+function pun_captcha_clear(): void
+{
+    global $cookie_path, $cookie_domain, $cookie_secure;
+
+    $name = \pun_captcha_cookie_name();
+    \setcookie($name, '', [
+        'expires' => \time() - 3600,
+        'path' => $cookie_path,
+        'domain' => $cookie_domain,
+        'secure' => (bool) $cookie_secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    unset($_COOKIE[$name]);
+}
+
+function pun_captcha_verify($input): bool
+{
+    $expected = \pun_captcha_get();
+    \pun_captcha_clear();
+    if (null === $expected || !\is_string($input)) {
+        return false;
+    }
+
+    return \hash_equals($expected, \strtolower(\trim($input)));
 }
 
 //
@@ -257,27 +371,34 @@ function update_users_online(): void
 {
     global $db, $pun_config;
 
-    // Fetch all online list entries that are older than "o_timeout_online"
-    $result = $db->query('SELECT * FROM '.$db->prefix.'online WHERE logged<'.($_SERVER['REQUEST_TIME'] - $pun_config['o_timeout_online']));
+    $now = $_SERVER['REQUEST_TIME'];
+    $timeout_online = (int) $pun_config['o_timeout_online'];
+    $timeout_remove = \max($timeout_online, (int) $pun_config['o_timeout_visit']);
+
+    $result = $db->query('SELECT 1 FROM `'.$db->prefix.'online` WHERE `logged`<'.($now - $timeout_online).' LIMIT 1');
     if (!$result) {
         \error('Unable to fetch old entries from online list', __FILE__, __LINE__, $db->error());
     }
-    while ($cur_user = $db->fetch_assoc($result)) {
-        // If the entry is a guest, delete it
-        if (1 == $cur_user['user_id']) {
-            $db->query('DELETE FROM '.$db->prefix.'online WHERE ident=\''.$db->escape($cur_user['ident']).'\'') || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
-        } else {
-            // If the entry is older than "o_timeout_visit", update last_visit for the user in question, then delete him/her from the online list
-            if ($cur_user['logged'] < ($_SERVER['REQUEST_TIME'] - $pun_config['o_timeout_visit'])) {
-                $db->query('UPDATE '.$db->prefix.'users SET last_visit='.$cur_user['logged'].' WHERE id='.$cur_user['user_id']) || \error('Unable to update user visit data', __FILE__, __LINE__, $db->error());
-                $db->query('DELETE FROM '.$db->prefix.'online WHERE user_id='.$cur_user['user_id']) || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
-            } else {
-                if (!$cur_user['idle']) {
-                    $db->query('UPDATE '.$db->prefix.'online SET idle=1 WHERE user_id='.$cur_user['user_id']) || \error('Unable to insert into online list', __FILE__, __LINE__, $db->error());
-                }
-            }
-        }
+    if (!$db->num_rows($result)) {
+        return;
     }
+
+    $db->query('DELETE FROM `'.$db->prefix.'online` WHERE `user_id`=1 AND `logged`<'.($now - $timeout_online)) || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
+
+    $db->query(
+        'UPDATE `'.$db->prefix.'users` AS u
+        INNER JOIN `'.$db->prefix.'online` AS o ON o.user_id=u.id
+        SET u.last_visit=o.logged
+        WHERE o.user_id<>1 AND o.logged<'.($now - $timeout_remove)
+    ) || \error('Unable to update user visit data', __FILE__, __LINE__, $db->error());
+
+    $db->query('DELETE FROM `'.$db->prefix.'online` WHERE `user_id`<>1 AND `logged`<'.($now - $timeout_remove)) || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
+
+    $db->query(
+        'UPDATE `'.$db->prefix.'online`
+        SET `idle`=1
+        WHERE `user_id`<>1 AND `idle`=0 AND `logged`<'.($now - $timeout_online).' AND `logged`>='.($now - $timeout_remove)
+    ) || \error('Unable to update online list', __FILE__, __LINE__, $db->error());
 }
 
 //
@@ -968,11 +1089,11 @@ function pun_show_avatar()
 
     $user_avatar = '';
     if (1 == $pun_config['o_avatars'] && 1 == $cur_post['use_avatar'] && $pun_user['show_avatars']) {
-        if (@\getimagesize(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.gif'))) {
+        if (\is_file(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.gif'))) {
             $user_avatar = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.gif').'" alt="" />';
-        } elseif (@\getimagesize(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.jpg'))) {
+        } elseif (\is_file(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.jpg'))) {
             $user_avatar = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.jpg').'" alt="" />';
-        } elseif (@\getimagesize(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.png'))) {
+        } elseif (\is_file(\pun_public_path($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.png'))) {
             $user_avatar = '<img src="'.\pun_public_url($pun_config['o_avatars_dir'].'/'.$cur_post['poster_id'].'.png').'" alt="" />';
         }
     }
@@ -1138,13 +1259,31 @@ function error($message, $file, $line, $db_error = []): never
 {
     global $pun_config, $db;
 
+    $debug = \defined('PUN_DEBUG');
+    $log_message = \sprintf('Forum error: %s in %s:%d', $message, $file, $line);
+    if ($db_error) {
+        $log_message .= \sprintf(
+            ' | DB: %s (Errno: %s) | SQL: %s',
+            $db_error['error_msg'] ?? '',
+            $db_error['error_no'] ?? 0,
+            $db_error['error_sql'] ?? ''
+        );
+    }
+    \error_log($log_message);
+
     // Set a default title if the script failed before $pun_config could be populated
-    if (!$pun_config) {
-        $pun_config['o_board_title'] = 'PunBB mod';
+    if (empty($pun_config)) {
+        $pun_config = ['o_board_title' => 'PunBB mod'];
     }
 
-    // Empty output buffer and stop buffering
-    @\ob_end_clean();
+    if (!\headers_sent()) {
+        \http_response_code(500);
+        \header('Content-Type: text/html; charset=UTF-8');
+    }
+
+    while (\ob_get_level() > 0) {
+        @\ob_end_clean();
+    }
 
     echo '<!DOCTYPE html>
 <html>
@@ -1152,7 +1291,7 @@ function error($message, $file, $line, $db_error = []): never
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>'.\pun_htmlspecialchars($pun_config['o_board_title']).' / Error</title>
+<title>'.\pun_htmlspecialchars($pun_config['o_board_title'] ?? 'PunBB mod').' / Error</title>
 <style>
 body {margin: 10% 20% auto 20%; font: 10px Verdana, Arial, Helvetica, sans-serif}
 #errorbox {border: 1px solid #B84623}
@@ -1165,18 +1304,18 @@ h2 {margin: 0; color: #FFFFFF; background-color: #B84623; font-size: 1.1em; padd
 <h2>An error was encountered</h2>
 <div>';
 
-    if (\defined('PUN_DEBUG')) {
-        echo '<strong>File:</strong> '.$file.'<br /><strong>Line:</strong> '.$line.'<br /><br /><strong>PunBB reported</strong>: '.$message;
+    if ($debug) {
+        echo '<strong>File:</strong> '.\pun_htmlspecialchars($file).'<br /><strong>Line:</strong> '.(int) $line.'<br /><br /><strong>PunBB reported</strong>: '.\pun_htmlspecialchars($message);
 
         if ($db_error) {
-            echo '<br /><br /><strong>Database reported:</strong> '.\pun_htmlspecialchars($db_error['error_msg']).(($db_error['error_no']) ? ' (Errno: '.$db_error['error_no'].')' : '');
+            echo '<br /><br /><strong>Database reported:</strong> '.\pun_htmlspecialchars($db_error['error_msg'] ?? '').(($db_error['error_no'] ?? 0) ? ' (Errno: '.$db_error['error_no'].')' : '');
 
-            if ($db_error['error_sql']) {
+            if (!empty($db_error['error_sql'])) {
                 echo '<br /><br /><strong>Failed query:</strong> '.\pun_htmlspecialchars($db_error['error_sql']);
             }
         }
     } else {
-        echo 'Error: <strong>'.$message.'.</strong>';
+        echo 'An error was encountered. Please try again later.';
     }
 
     echo '</div>
@@ -1185,8 +1324,11 @@ h2 {margin: 0; color: #FFFFFF; background-color: #B84623; font-size: 1.1em; padd
 </html>';
 
     // If a database connection was established (before this error) we close it
-    if ($db_error) {
-        $db->close();
+    if (isset($db) && \is_object($db)) {
+        try {
+            $db->close();
+        } catch (Throwable) {
+        }
     }
 
     exit;
@@ -1234,13 +1376,11 @@ function display_saved_queries(): void
 
 // MOD CONVENIENT FORUM URL BEGIN
 
-function convert_forum_url(&$text)
+function convert_forum_url(&$text): void
 {
     global $db, $pun_config;
 
-    function replace($query, $pattern, $text)
-    {
-        global $db;
+    $replace = static function (string $query, string $pattern, string $text) use ($db): string {
         if (\preg_match_all($pattern, $text, $regs, \PREG_SET_ORDER)) {
             foreach ($regs as $pid) {
                 $result = $db->query($query.$pid[1]);
@@ -1252,20 +1392,20 @@ function convert_forum_url(&$text)
         }
 
         return $text;
-    }
+    };
 
     // Convert viewtopic
     $url = \str_replace('/', '\/', \str_replace('.', '\.', $pun_config['o_base_url'].'/viewtopic.php\?'));
-    $text = \replace('SELECT t.subject FROM '.$db->prefix.'posts AS p INNER JOIN '.$db->prefix.'topics AS t ON t.id = p.topic_id WHERE p.id=', '/(?<=^|\s)'.$url.'pid=([0-9]+)#p[0-9]+\b/', $text);
-    $text = \replace('SELECT subject FROM '.$db->prefix.'topics WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
+    $text = $replace('SELECT t.subject FROM '.$db->prefix.'posts AS p INNER JOIN '.$db->prefix.'topics AS t ON t.id = p.topic_id WHERE p.id=', '/(?<=^|\s)'.$url.'pid=([0-9]+)#p[0-9]+\b/', $text);
+    $text = $replace('SELECT subject FROM '.$db->prefix.'topics WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
 
     // Convert profile
     $url = \str_replace('/', '\/', \str_replace('.', '\.', $pun_config['o_base_url'].'/profile.php\?'));
-    $text = \replace('SELECT username FROM '.$db->prefix.'users WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
+    $text = $replace('SELECT username FROM '.$db->prefix.'users WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
 
     // Convert viewforum
     $url = \str_replace('/', '\/', \str_replace('.', '\.', $pun_config['o_base_url'].'/viewforum.php\?'));
-    $text = \replace('SELECT forum_name FROM '.$db->prefix.'forums WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
+    $text = $replace('SELECT forum_name FROM '.$db->prefix.'forums WHERE id=', '/(?<=^|\s)'.$url.'id=([0-9]+)\b/', $text);
 }
 
 // MOD CONVENIENT FORUM URL END
@@ -1549,6 +1689,8 @@ function mime($file, $default = 'application/octet-stream')
 
 function download($path, $name, $mime = null): void
 {
+    global $db;
+
     if (!$mime || 'application/octet-stream' === $mime) {
         $mime = \mime($path);
     }
@@ -1562,6 +1704,18 @@ function download($path, $name, $mime = null): void
     \header('Content-Disposition: '.$disposition.'; filename*=UTF-8\'\''.\rawurlencode($name));
     \header('Content-Length: '.\filesize($path));
     \header('Content-Transfer-Encoding: binary');
+
+    if (isset($db) && \is_object($db)) {
+        try {
+            $db->close();
+        } catch (Throwable) {
+        }
+    }
+
+    while (\ob_get_level() > 0) {
+        @\ob_end_clean();
+    }
+
     \readfile($path);
 
     exit;

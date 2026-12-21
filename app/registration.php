@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 // If we are logged in, we shouldn't be here
@@ -66,23 +65,11 @@ if (isset($_GET['cancel'])) {
     // IMAGE VERIFICATION MOD BEGIN
     // Image verifcation
     if (1 == $pun_config['o_regs_verify_image']) {
-        \session_name('punbb_captcha');
-        \session_start();
+        $captcha_input = isset($_POST['req_image_']) ? \trim((string) $_POST['req_image_']) : '';
 
-        // Make sure what they submitted is not empty
-        if (!isset($_POST['req_image_']) || !$_POST['req_image_']) {
-            unset($_SESSION['captcha_keystring']);
+        if ('' === $captcha_input || !\pun_captcha_verify($captcha_input)) {
             \message($lang_registration['Text mismatch']);
         }
-        if (!isset($_SESSION['captcha_keystring']) || !$_SESSION['captcha_keystring']) {
-            unset($_SESSION['captcha_keystring']);
-            \message($lang_common['Bad request']);
-        }
-        if ($_SESSION['captcha_keystring'] !== \strtolower(\trim($_POST['req_image_']))) {
-            unset($_SESSION['captcha_keystring']);
-            \message($lang_registration['Text mismatch']);
-        }
-        unset($_SESSION['captcha_keystring']);
     }
     // IMAGE VERIFICATION MOD END
 

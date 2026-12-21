@@ -18,12 +18,6 @@ AddDefaultCharset UTF-8
     php_value error_reporting -1
     php_flag log_errors On
 
-    php_value session.use_trans_sid 0
-    php_value session.use_cookies 1
-    php_value session.use_only_cookies 1
-    php_value session.cookie_httponly 1
-    php_value session.cookie_samesite Lax
-
     php_value default_charset UTF-8
 
     php_value upload_max_filesize 150M

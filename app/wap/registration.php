@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 require_once PUN_ROOT.'wap/header.php';
@@ -55,24 +54,10 @@ if (@$_GET['cancel']) {
     // IMAGE VERIFICATION MOD BEGIN
     // Image verifcation
     if (1 == $pun_config['o_regs_verify_image']) {
-        \session_name('punbb_captcha');
-        \session_start();
-
-        // Make sure what they submitted is not empty
-        if (!\trim($_POST['req_image_'])) {
-            unset($_SESSION['captcha_keystring']);
+        $captcha_input = isset($_POST['req_image_']) ? \trim((string) $_POST['req_image_']) : '';
+        if ('' === $captcha_input || !\pun_captcha_verify($captcha_input)) {
             \wap_message($lang_registration['Text mismatch']);
         }
-
-        if ($_SESSION['captcha_keystring'] !== \strtolower(\trim($_POST['req_image_']))) {
-            unset($_SESSION['captcha_keystring']);
-            \wap_message($lang_registration['Text mismatch']);
-        }
-        if (!$_SESSION['captcha_keystring']) {
-            unset($_SESSION['captcha_keystring']);
-            \wap_message($lang_common['Bad request']);
-        }
-        unset($_SESSION['captcha_keystring']);
     }
     // IMAGE VERIFICATION MOD END
 
