@@ -1,42 +1,43 @@
 # PHPStorm
-.idea
+.idea/
+
+# AI
+.ai/
 
 .php-cs-fixer.php
 .php-cs-fixer.cache
+.phpunit.cache/
 
 composer.phar
 vendor/
 
-cache/*
-uploads/*
-uploaded/*
-!cache/.htaccess
-!cache/index.html
-!uploads/.htaccess
-!uploads/index.html
-!uploaded/.htaccess
-!uploaded/index.html
+app/uploads/*
+app/uploaded/*
+!app/uploads/.htaccess
+!app/uploads/index.html
+!app/uploaded/.htaccess
+!app/uploaded/index.html
 
-img/avatars/*
-!img/avatars/index.html
-img/thumb/*
-!img/thumb/err_access.gif
-!img/thumb/err_none.gif
-!img/thumb/err_thumb.gif
-!img/thumb/index.html
+public/img/avatars/*
+!public/img/avatars/index.html
+public/img/thumb/*
+!public/img/thumb/err_access.gif
+!public/img/thumb/err_none.gif
+!public/img/thumb/err_thumb.gif
+!public/img/thumb/index.html
 
 
-include/template/wap/xwab/cache/*
-include/template/wap/xwab/compiled/*
-!include/template/wap/xwab/cache/index.html
-!include/template/wap/xwab/compiled/index.html
+app/include/template/wap/xwab/cache/*
+app/include/template/wap/xwab/compiled/*
+!app/include/template/wap/xwab/cache/index.html
+!app/include/template/wap/xwab/compiled/index.html
 
-include/template/wap/wap/cache/*
-include/template/wap/wap/compiled/*
-!include/template/wap/wap/cache/index.html
-!include/template/wap/wap/compiled/index.html
+app/include/template/wap/wap/cache/*
+app/include/template/wap/wap/compiled/*
+!app/include/template/wap/wap/cache/index.html
+!app/include/template/wap/wap/compiled/index.html
 
-include/template/wap/new_line/cache/*
-include/template/wap/new_line/compiled/*
-!include/template/wap/new_line/cache/index.html
-!include/template/wap/new_line/compiled/index.html
+app/include/template/wap/new_line/cache/*
+app/include/template/wap/new_line/compiled/*
+!app/include/template/wap/new_line/cache/index.html
+!app/include/template/wap/new_line/compiled/index.html

@@ -1,0 +1,30 @@
+{
+	frankenphp {
+		num_threads 4
+		max_threads 8
+		max_wait_time 30s
+	}
+}
+
+:8080 {
+	root * /var/www/forum/public
+	encode zstd gzip
+
+	request_body {
+		max_size 150MiB
+	}
+
+	log {
+		format console
+	}
+
+	@hidden {
+		path_regexp hidden (^|/)\.
+		not path /.well-known/*
+	}
+	respond @hidden 404
+
+	php_server {
+		try_files {path} /index.php
+	}
+}

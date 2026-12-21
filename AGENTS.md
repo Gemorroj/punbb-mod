@@ -5,25 +5,25 @@
 PunBB forum mod (gemorroj/punbb-mod). Legacy-style PHP forum with WAP and WEB
 interfaces.
 
-- PHP >= 8.5, MySQL >= 8.4
-- Web server: Apache 2 / Nginx / Angie
+- PHP >= 8.6, MySQL >= 8.4
+- Web server: Apache 2 / Nginx / Angie / FrankenPHP (Caddy)
 - Dependencies via Composer (`composer.json`)
 
 ## Structure
 
-- Root `*.php` files are pages/entry points (`index.php`, `viewtopic.php`,
-  `profile.php`, `admin_*.php`, etc.)
-- `include/` — core: `common.php`, `functions.php`, `DBLayer.php`,
-  `PunTemplate.php`, `parser.php`, plus submodules (`attach`, `pms`, `poll`,
-  `user`, `informer`)
-- `include/template/` — Smarty templates (WAP and WEB)
-- `lang/` — translations
-- `config.php` — DB and cookie settings (created by `.install.php`)
+- `public/index.php` — single front controller; `public/` also contains static assets
+  (`style/`, `img/`, `js/`, `favicon.ico`, `robots.txt`)
+- `app/` — application: page entry points (`index.php`, `viewtopic.php`,
+  `profile.php`, `admin_*.php`, `wap/*.php`, etc.), core (`include/`), templates
+  (`include/template/`), translations (`lang/`), plugins and private uploads
+- `app/config.php` — DB and cookie settings (configured before installation)
+- `bin/install.php`, `bin/update.php` — CLI-only installation and schema update
+  scripts
 
 ## Commands
 
 - Code style: `vendor/bin/php-cs-fixer fix` (config: `.php-cs-fixer.dist.php`)
-- There is no test suite.
+- Tests: `docker compose exec -T php vendor/bin/phpunit`
 
 ## Conventions
 

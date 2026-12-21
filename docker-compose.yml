@@ -1,0 +1,67 @@
+name: wapinet-forum
+
+x-php: &php
+    image: wapinet-forum-php:dev
+    build:
+        context: ./.docker/php
+        args:
+            LOCAL_UID: ${LOCAL_UID:-1000}
+            LOCAL_GID: ${LOCAL_GID:-1000}
+    user: www-data
+    volumes:
+        - '.:/var/www/forum'
+        - './.docker/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro'
+    environment:
+        XDEBUG_MODE: ${XDEBUG_MODE:-off}
+        FORUM_DB_HOST: mysql
+        FORUM_DB_NAME: forum
+        FORUM_DB_USER: root
+        FORUM_DB_PASSWORD: ''
+        FORUM_BASE_URL: http://localhost:${FORUM_HTTP_PORT:-80}
+    extra_hosts:
+        - 'host.docker.internal:host-gateway'
+
+services:
+    mysql:
+        image: wapinet-forum-mysql:dev
+        build:
+            context: ./.docker/mysql
+        command: ['--skip-mysqlx']
+        restart: unless-stopped
+        environment:
+            MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+            MYSQL_DATABASE: forum
+        volumes:
+            - 'mysql_data:/var/lib/mysql'
+        ports:
+            - '127.0.0.1:${FORUM_MYSQL_PORT:-3306}:3306'
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '--silent']
+            interval: 5s
+            timeout: 3s
+            retries: 30
+
+    init:
+        <<: *php
+        user: root
+        volumes:
+            - '.:/var/www/forum'
+        command: ['sh', '.docker/php/init.sh']
+        healthcheck:
+            test: ['CMD', 'true']
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    php:
+        <<: *php
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${FORUM_HTTP_PORT:-80}:8080'
+        stop_grace_period: 30s
+        depends_on:
+            init:
+                condition: service_completed_successfully
+
+volumes:
+    mysql_data:

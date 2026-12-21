@@ -4,7 +4,7 @@
     "description": "PunBB Forum Mod",
     "name": "gemorroj/punbb-mod",
     "require": {
-        "php": ">=8.5",
+        "php": ">=8.6",
         "ext-mysqli": "*",
         "ext-json": "*",
         "ext-gd": "*",
@@ -13,10 +13,12 @@
         "smarty/smarty": "^5.9"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit": "^13.5"
     },
     "replace": {
         "symfony/polyfill-mbstring": "*",
+        "symfony/polyfill-php86": "*",
         "symfony/polyfill-php85": "*",
         "symfony/polyfill-php84": "*",
         "symfony/polyfill-php83": "*",

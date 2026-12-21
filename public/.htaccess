@@ -1,0 +1,96 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+
+AddDefaultCharset UTF-8
+
+<IfModule mod_php.c>
+    php_value default_mimetype text/html
+
+    php_flag display_errors Off
+    php_value error_reporting -1
+    php_flag log_errors On
+
+    php_value session.use_trans_sid 0
+    php_value session.use_cookies 1
+    php_value session.use_only_cookies 1
+    php_value session.cookie_httponly 1
+    php_value session.cookie_samesite Lax
+
+    php_value default_charset UTF-8
+
+    php_value upload_max_filesize 150M
+    php_value post_max_size 150M
+
+    php_value mbstring.encoding_translation 0
+</IfModule>
+
+
+# Compression
+# https://github.com/h5bp/html5-boilerplate/issues/1012#issuecomment-7910513
+# https://github.com/h5bp/html5-boilerplate/blob/master/dist/.htaccess#L798
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE "application/atom+xml" \
+                                      "application/javascript" \
+                                      "application/json" \
+                                      "application/ld+json" \
+                                      "application/manifest+json" \
+                                      "application/rdf+xml" \
+                                      "application/rss+xml" \
+                                      "application/schema+json" \
+                                      "application/vnd.geo+json" \
+                                      "application/vnd.ms-fontobject" \
+                                      "application/wasm" \
+                                      "application/x-font-ttf" \
+                                      "application/x-javascript" \
+                                      "application/x-web-app-manifest+json" \
+                                      "application/xhtml+xml" \
+                                      "application/xml" \
+                                      "font/collection" \
+                                      "font/eot" \
+                                      "font/opentype" \
+                                      "font/otf" \
+                                      "font/ttf" \
+                                      "image/bmp" \
+                                      "image/svg+xml" \
+                                      "image/vnd.microsoft.icon" \
+                                      "image/x-icon" \
+                                      "text/cache-manifest" \
+                                      "text/calendar" \
+                                      "text/css" \
+                                      "text/html" \
+                                      "text/javascript" \
+                                      "text/plain" \
+                                      "text/markdown" \
+                                      "text/vcard" \
+                                      "text/vnd.rim.location.xloc" \
+                                      "text/vtt" \
+                                      "text/x-component" \
+                                      "text/x-cross-domain-policy" \
+                                      "text/xml"
+
+    </IfModule>
+</IfModule>
+
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/gif "access plus 2 weeks"
+    ExpiresByType image/jpeg "access plus 2 weeks"
+    ExpiresByType image/png "access plus 2 weeks"
+    ExpiresByType text/css "access plus 2 weeks"
+    ExpiresByType application/javascript "access plus 2 weeks"
+    ExpiresByType image/vnd.microsoft.icon "access plus 2 weeks"
+</IfModule>
+
+
+#ErrorDocument 404 /
+#ErrorDocument 500 /
