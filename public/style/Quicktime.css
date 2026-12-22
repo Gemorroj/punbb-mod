@@ -1,5 +1,3 @@
-@import url(imports/base.css);
-@import url(imports/Quicktime_cs.css);
 .pun, .pun input, .pun select, .pun textarea, .pun optgroup {
 font-family: arial, Verdana, tahoma, Helvetica, sans-serif
 }

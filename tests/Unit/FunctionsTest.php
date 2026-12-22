@@ -33,6 +33,16 @@ final class FunctionsTest extends TestCase
         }
     }
 
+    public function testPunJsonForJsEscapesScriptAndQuotes(): void
+    {
+        $json = \pun_json_for_js(['value' => '</script><b>"\'&']);
+
+        self::assertJson($json);
+        self::assertStringNotContainsString('</script>', $json);
+        self::assertStringContainsString('\\u003C', $json);
+        self::assertStringContainsString('\\u0027', $json);
+    }
+
     public function testOnlineRefreshIntervalDependsOnTimeoutOnline(): void
     {
         global $pun_config;

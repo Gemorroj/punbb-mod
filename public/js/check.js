@@ -1,5 +1,5 @@
-function chekuncheck(s, d) {
-    for (var i = 0, l = d.elements.length; i < l; i++) {
-        d.elements[i].checked = s.checked;
+function chekuncheck(source, form) {
+    for (const element of form.elements) {
+        element.checked = source.checked;
     }
 }

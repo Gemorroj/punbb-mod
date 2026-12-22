@@ -31,7 +31,7 @@ while (\preg_match('#<pun_include "([^/\\\\]*?)\.(php[45]?|inc|html?|txt)">#', $
 }
 // END SUBST - <pun_include "*">
 
-$basename = pun_current_script();
+$basename = \pun_current_script();
 
 // START SUBST - <pun_head>
 \ob_start();
@@ -42,29 +42,29 @@ if (!\defined('PUN_ALLOW_INDEX')) {
 }
 
 echo '<title>'.$page_title.'</title>';
-echo '<link rel="stylesheet" type="text/css" href="'.pun_public_url('style/'.$pun_user['style'].'.css').'" /><link rel="stylesheet" type="text/css" href="'.pun_public_url('style/imports/elektra.css').'" />';
+echo \pun_render_style_links(true);
 
 if (\defined('PUN_ADMIN_CONSOLE')) {
-    echo '<link rel="stylesheet" type="text/css" href="'.pun_public_url('style/imports/base_admin.css').'" />';
+    echo '<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/imports/base_admin.css').'" />';
 }
 
 if (isset($required_fields)) {
     // Output JavaScript to validate form (make sure required fields are filled out)
-    $js = 'reqField="'.$lang_common['required field'].'";reqFormLang={';
+    $req_form_lang = [];
     foreach ($required_fields as $elem_orig => $elem_trans) {
-        $js .= $elem_orig.':"'.\addslashes(\str_replace('&nbsp;', ' ', $elem_trans)).'",';
+        $req_form_lang[$elem_orig] = \str_replace('&nbsp;', ' ', $elem_trans);
     }
-    $js = \rtrim($js, ',').'};';
+    $js = 'window.reqField='.\pun_json_for_js(\str_replace('&nbsp;', ' ', $lang_common['required field'])).';window.reqFormLang='.\pun_json_for_js($req_form_lang).';';
     JsHelper::getInstance()->addInternal($js);
-    JsHelper::getInstance()->add(pun_public_url('js/required.js'));
+    JsHelper::getInstance()->add(\pun_public_url('js/required.js'));
 }
 
 if (\in_array($basename, ['post.php', 'viewtopic.php', 'edit.php'])) {
-    JsHelper::getInstance()->add(pun_public_url('js/board.js'));
+    JsHelper::getInstance()->add(\pun_public_url('js/board.js'));
 }
 
 if (\in_array($basename, ['message_list.php', 'moderate.php'])) {
-    JsHelper::getInstance()->add(pun_public_url('js/check.js'));
+    JsHelper::getInstance()->add(\pun_public_url('js/check.js'));
 }
 
 $tpl_temp = \trim(\ob_get_contents());
@@ -87,11 +87,11 @@ if (isset($hint_box)) {
 }
 
 // START SUBST - <pun_page>
-$tpl_main = \str_replace('<pun_page>', \htmlspecialchars(\basename(pun_current_script(), '.php')), $tpl_main);
+$tpl_main = \str_replace('<pun_page>', \htmlspecialchars(\basename(\pun_current_script(), '.php')), $tpl_main);
 // END SUBST - <pun_title>
 
 // START SUBST - <pun_logo>
-$tpl_main = \str_replace('<pun_logo>', '<img src="'.pun_public_url('style/img/punbb.gif').'" alt="logo" />', $tpl_main);
+$tpl_main = \str_replace('<pun_logo>', '<img src="'.\pun_public_url('style/img/punbb.gif').'" alt="logo" />', $tpl_main);
 // END SUBST - <pun_logo>
 
 // START SUBST - <pun_title>
@@ -128,11 +128,11 @@ if ($pun_user['is_guest']) {
         }
 
         if ($db->result($result_header)) {
-            $tpl_temp .= '<li class="reportlink"><strong><a href="'.pun_public_url('admin_reports.php').'">'.$lang_admin['New reports'].'</a></strong></li>';
+            $tpl_temp .= '<li class="reportlink"><strong><a href="'.\pun_public_url('admin_reports.php').'">'.$lang_admin['New reports'].'</a></strong></li>';
         }
 
         if (1 == $pun_config['o_maintenance']) {
-            $tpl_temp .= '<li class="maintenancelink"><strong><a href="'.pun_public_url('admin_options.php#maintenance').'">'.$lang_admin['maintenance'].'</a></strong></li>';
+            $tpl_temp .= '<li class="maintenancelink"><strong><a href="'.\pun_public_url('admin_options.php#maintenance').'">'.$lang_admin['maintenance'].'</a></strong></li>';
         }
     }
     // PMS MOD BEGIN

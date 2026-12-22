@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
@@ -10,6 +9,16 @@ if (!$pun_user['g_read_board']) {
 $to = isset($_GET['to']) ? (int) ($_GET['to']) : 0;
 if ($to > 0) {
     \vote($to, (int) ($_GET['vote'] ?? 0));
+
+    $result = $db->query('
+        SELECT (SELECT COUNT(1) FROM `'.$db->prefix.'karma` WHERE `vote` = "1" AND `to` = '.$to.')
+             - (SELECT COUNT(1) FROM `'.$db->prefix.'karma` WHERE `vote` = "-1" AND `to` = '.$to.')
+    ');
+    if (!$result) {
+        \error('Unable to fetch karma', __FILE__, __LINE__, $db->error());
+    }
+
+    echo (int) $db->result($result);
 
     exit;
 }

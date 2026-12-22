@@ -152,13 +152,6 @@ div#brdfooter {
 }
 /* the scroll bars*/
 html, body{
-	scrollbar-arrow-color:  #D4D4D4;
-	scrollbar-face-color: #111111;
-	scrollbar-track-color: #3a3a3a;
-	scrollbar-highlight-color: #222222;
-	scrollbar-shadow-color: #000000;
-	scrollbar-3dlight-color: #333333;
-	scrollbar-darkshadow-color: #000000;
 }
 
 /*****************************

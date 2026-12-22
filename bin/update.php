@@ -285,6 +285,17 @@ if ('0.6.1' == $version) {
             $errors[] = \var_export($db->error(), true);
         }
     }
+
+    $version = '0.6.2';
+}
+
+if ('0.6.2' == $version) {
+    $query = $db->query('UPDATE `config` SET `conf_value` = "0.7.0" WHERE `config`.`conf_name` = "o_show_version" LIMIT 1 ;');
+    if (!$query) {
+        $errors[] = \var_export($db->error(), true);
+    }
+
+    $version = '0.7.0';
 }
 
 if ($errors) {

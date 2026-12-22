@@ -595,7 +595,7 @@ require PUN_ROOT.'include/attach/post_buttons.php';
 <?php
 // если есть проверка капчей
 if (2 == $pun_user['g_post_replies']) {
-    echo '<table style="width:25%;"><tr><td><img src="'.$pun_config['o_base_url'].'/captcha.php?'.\uniqid('captcha', true).'" alt=""/></td><td>'.$lang_post['Image text'].'<br /><input type="text" name="req_image_" size="16" maxlength="4" autocomplete="off" required="required" /></td></tr></table>';
+    echo '<table style="width:25%;"><tr><td><img src="'.$pun_config['o_base_url'].'/captcha.php?'.\uniqid('captcha', true).'" alt=""/></td><td>'.$lang_post['Image text'].'<br /><input type="text" name="req_image_" size="16" maxlength="6" autocomplete="off" required="required" /></td></tr></table>';
 }
 ?>
 <ul class="bblinks">

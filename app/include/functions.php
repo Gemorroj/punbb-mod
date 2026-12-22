@@ -32,6 +32,16 @@ function pun_public_path(string $path = ''): string
     return PUN_PUBLIC_ROOT.\ltrim($path, '/');
 }
 
+function pun_json_for_js($value): string
+{
+    $json = \json_encode(
+        $value,
+        \JSON_UNESCAPED_UNICODE | \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_HEX_APOS | \JSON_HEX_QUOT | \JSON_INVALID_UTF8_SUBSTITUTE
+    );
+
+    return false === $json ? 'null' : $json;
+}
+
 function pun_public_url(string $path = ''): string
 {
     global $pun_config;
@@ -42,6 +52,28 @@ function pun_public_url(string $path = ''): string
     }
 
     return $base.'/'.\ltrim($path, '/');
+}
+
+function pun_render_style_links(bool $with_elektra = false): string
+{
+    global $pun_user, $pun_config;
+
+    $style = $pun_user['style'] ?? $pun_config['o_default_style'];
+    $links = ['<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/imports/base.css').'" />'];
+
+    $cs_style = 'style/imports/'.$style.'_cs.css';
+    if (\is_file(PUN_PUBLIC_ROOT.$cs_style)) {
+        $links[] = '<link rel="stylesheet" type="text/css" href="'.\pun_public_url($cs_style).'" />';
+    }
+
+    $links[] = '<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/'.$style.'.css').'" />';
+    $links[] = '<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/imports/modalbox.css').'" />';
+
+    if ($with_elektra) {
+        $links[] = '<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/imports/elektra.css').'" />';
+    }
+
+    return \implode('', $links);
 }
 
 function pun_is_wap(): bool
@@ -1132,7 +1164,7 @@ function maintenance_message(): void
     // START SUBST - <pun_head>
     \ob_start();
 
-    echo '<title>'.\pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_common['Maintenance'].'</title><link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/'.$pun_user['style'].'.css').'" />';
+    echo '<title>'.\pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_common['Maintenance'].'</title>'.\pun_render_style_links();
 
     $tpl_temp = \trim(\ob_get_contents());
     $tpl_maint = \str_replace('<pun_head>', $tpl_temp, $tpl_maint);
@@ -1198,7 +1230,7 @@ function redirect($destination_url, $message = '', $redirect_code = 302): void
 
     echo '<meta http-equiv="refresh" content="'.$pun_config['o_redirect_delay'].'; url='.\str_replace(['<', '>', '"'], ['&lt;', '&gt;', '&quot;'], $destination_url).'" />
 <title>'.\pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_common['Redirecting'].'</title>
-<link rel="stylesheet" type="text/css" href="'.\pun_public_url('style/'.$pun_user['style'].'.css').'" />';
+'.\pun_render_style_links();
 
     $tpl_temp = \trim(\ob_get_contents());
     $tpl_redir = \str_replace('<pun_head>', $tpl_temp, $tpl_redir);

@@ -60,7 +60,6 @@ left: 6px;
 border: #000001 1px solid;
 background-color: #323232;
 background-image: url(../img/Sadness/bg_button.gif);
-filter: progid:DXImageTransform.Microsoft.shadow(direction=135,color=#000000,strength=2);
 }
 #post textarea, #post input.longinput, #edit textarea, #edit input.longinput {
 border: 1px #565656 solid;

@@ -171,7 +171,7 @@ $db->query("INSERT INTO `config` (`conf_name`, `conf_value`) VALUES
 ('file_thumb_path', 'img/thumb/'),
 ('file_upload_path', 'uploads/'),
 ('poll_enabled', '1'),
-('o_show_version', '0.6.2');") || $fail();
+('o_show_version', '0.7.0');") || $fail();
 
 $db->query("CREATE TABLE IF NOT EXISTS `forums` (
 `id` int(10) unsigned NOT NULL auto_increment,

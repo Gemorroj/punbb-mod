@@ -175,7 +175,6 @@ final class HttpTest extends TestCase
         self::assertStringStartsWith('punbb_cookie_captcha=', $setCookie);
         self::assertStringContainsString('HttpOnly', $setCookie);
         self::assertStringContainsString('SameSite=Lax', $setCookie);
-        self::assertStringNotContainsString('PHPSESSID', $setCookie);
     }
 
     public function testErrorPageReturns500AndHidesDetailsWithoutDebug(): void

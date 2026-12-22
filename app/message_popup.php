@@ -1,6 +1,5 @@
 <?php
 
-
 require_once PUN_ROOT.'include/common.php';
 
 require_once PUN_ROOT.'include/parser.php';
@@ -27,7 +26,6 @@ if (isset($_GET['id'])) {
     \message($lang_common['No permission']);
 }
 
-
 // Load the message.php language file
 require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
 
@@ -38,10 +36,10 @@ echo '<!DOCTYPE html>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>'.$pun_config['o_board_title'].': Private Message Services</title>
-<link rel="stylesheet" type="text/css" href="'.pun_public_url('style/'.$pun_user['style'].'.css').'" />
+'.\pun_render_style_links().'
 </head>
 <body>
-<script src="'.pun_public_url('js/message_popup.js').'"></script>
+<script src="'.\pun_public_url('js/message_popup.js').'"></script>
 <div id="punwrap">
 <div id="punmessage_list" class="pun">
 <div class="block">

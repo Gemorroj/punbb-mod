@@ -10,7 +10,6 @@ poll script
 PLEASE, DO NOT REMOVE LINK TO punbb.ru FROM CODE! THANKS!
  */
 
-
 // TODO : перенести названия в константы:
 require_once PUN_ROOT.'lang/'.$pun_user['language'].'/poll.php';
 
@@ -311,8 +310,8 @@ class Poll
         $out .= '<tr><td class="'.((!$bg_switch) ? 'roweven' : 'rowodd').'" colspan="3" style="text-align:center;">'.$lang_poll['total voters'].': '.$poll['vcount'].' / '.$lang_poll['votes'].': '.$total.'</td></tr></table></div>'.$pieces.'</fieldset></div><br class="clearb" />';
 
         if (PUN_ADMIN == $pun_user['g_id'] || PUN_MOD == $pun_user['g_id']) {
-            JsHelper::getInstance()->add(pun_public_url('js/jquery.punmodalbox.js'));
-            JsHelper::getInstance()->add(pun_public_url('js/apoll.js'));
+            JsHelper::getInstance()->add(\pun_public_url('js/modalbox.js'));
+            JsHelper::getInstance()->add(\pun_public_url('js/poll.js'));
         }
 
         return $out;
@@ -323,8 +322,8 @@ class Poll
         global $lang_poll, $pun_user;
 
         if (PUN_ADMIN == $pun_user['g_id'] || PUN_MOD == $pun_user['g_id']) {
-            JsHelper::getInstance()->add(pun_public_url('js/jquery.punmodalbox.js'));
-            JsHelper::getInstance()->add(pun_public_url('js/apoll.js'));
+            JsHelper::getInstance()->add(\pun_public_url('js/modalbox.js'));
+            JsHelper::getInstance()->add(\pun_public_url('js/poll.js'));
         }
 
         $out = '<div class="p_cnt p_cnt_'.$pollid.'"><fieldset><legend>'.$lang_poll['poll'].'</legend><div id="warning" style="display:none;"></div><table><tr><td colspan="2"><center>'.\pun_htmlspecialchars($poll['description']).'</center></td></tr>';
@@ -349,7 +348,7 @@ class Poll
 
         $out .= '<tr><td class="submit '.((!$bg_switch) ? 'roweven' : 'rowodd').'" colspan="2"><center class="pl"><input type="submit" name="submit" onclick="poll.vote('.$pollid.'); return false;" value="'.$lang_poll['vote'].'"/></center></td></tr></table>'.$pieces;
 
-        JsHelper::getInstance()->add(pun_public_url('js/poll.js'));
+        JsHelper::getInstance()->add(\pun_public_url('js/poll.js'));
 
         $out .= '</fieldset></div><br class="clearb" />';
 
@@ -415,8 +414,8 @@ class Poll
     public function showContainer()
     {
         global $lang_poll;
-        JsHelper::getInstance()->add(pun_public_url('js/jquery.punmodalbox.js'));
-        JsHelper::getInstance()->add(pun_public_url('js/poll.js'));
+        JsHelper::getInstance()->add(\pun_public_url('js/modalbox.js'));
+        JsHelper::getInstance()->add(\pun_public_url('js/poll.js'));
 
         return '<fieldset><legend>'.$lang_poll['poll'].'</legend><div class="infldset txtarea"><input type="hidden" name="has_poll" id="has_poll" value="0" /><label><a id="apcreate" class="crtpoll" href="#">'.$lang_poll['create'].'</a></label><div id="ppreview" style="display:none;position:relative;"></div></div></fieldset><br class="clearb" />';
     }

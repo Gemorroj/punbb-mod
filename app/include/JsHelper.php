@@ -55,7 +55,7 @@ class JsHelper
      */
     public function addInternal($script): void
     {
-        if (!\in_array($script, $this->js, true)) {
+        if (!\in_array($script, $this->jsInternal, true)) {
             $this->jsInternal[] = $script;
         }
     }

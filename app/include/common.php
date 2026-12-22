@@ -50,6 +50,7 @@ if ('cli' !== \PHP_SAPI) {
     });
 
     \set_exception_handler(static function (Throwable $e): void {
+        \error_log((string) $e);
         \error('Uncaught '.$e::class.': '.$e->getMessage(), $e->getFile(), $e->getLine());
     });
 

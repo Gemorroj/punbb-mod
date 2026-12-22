@@ -1,5 +1,3 @@
-@import url(imports/base.css);
-@import url(imports/Oxygen_mod_cs.css);
 .pun, .pun input, .pun select, .pun textarea, .pun optgroup {font-family: Verdana, Arial, Helvetica, sans-serif}
 .pun {font-size: 12px; line-height: normal}
 * html .pun {font-size: 68.75%}

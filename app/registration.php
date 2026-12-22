@@ -314,7 +314,7 @@ if (1 == $pun_config['o_regs_verify_image']) {
 <legend>'.$lang_registration['Image verification'].'</legend>
 <div class="infldset">
 <img src="'.$pun_config['o_base_url'].'/captcha.php?'.\uniqid('captcha', true).'" alt=""/><br />
-<label class="conl"><strong>'.$lang_registration['Image text'].'</strong><br /><input type="text" name="req_image_" size="16" maxlength="4" autocomplete="off" required="required" /><br /></label>
+<label class="conl"><strong>'.$lang_registration['Image text'].'</strong><br /><input type="text" name="req_image_" size="16" maxlength="6" autocomplete="off" required="required" /><br /></label>
 <p class="clearb">'.$lang_registration['Image info'].'</p>
 </div>
 </fieldset>

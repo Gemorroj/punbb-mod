@@ -15,6 +15,8 @@ overflow: hidden
 }
 .pun .clearer, .pun .clearb {clear: both}
 .pun .nosize {position: absolute; left: -10000px}
+.pun-toggle-anim {overflow: hidden; transition: height 0.2s ease, opacity 0.2s ease}
+.pun-fade-anim {transition: opacity 0.2s ease}
 div.blockpost div.box, div.postleft, div.postsignature, div.postmsg {overflow: hidden}
 div>div>div.postfootleft, div>div>div.postfootright {padding-top: 1px; margin-top: -1px}
 * html .inbox, * html .inform, * html .pun, * html .intd, * html .tclcon {height: 1px}

@@ -1,4 +1,5 @@
-var gwActivePopup = null, gwTimeoutId = 0;
+let gwActivePopup = null;
+let gwTimeoutId = 0;
 
 function gwCloseActive() {
     if (gwActivePopup) {
@@ -8,12 +9,13 @@ function gwCloseActive() {
 }
 
 /**
- * @param {Event} e
- * @param {String} layerId
- * @param {Boolean} autoClose
+ * @param {MouseEvent} e
+ * @param {string} layerId
+ * @param {boolean} autoClose
  */
 function gwPopup(e, layerId, autoClose) {
-    var x, y;
+    let x;
+    let y;
 
     gwCloseActive();
 
@@ -21,13 +23,10 @@ function gwPopup(e, layerId, autoClose) {
         x = e.pageX;
         y = e.pageY;
     } else if (e.clientX || e.clientY) {
-        if (document.documentElement && document.documentElement.scrollTop) {
-            x = e.clientX + document.documentElement.scrollLeft;
-            y = e.clientY + document.documentElement.scrollTop;
-        } else {
-            x = e.clientX + document.body.scrollLeft;
-            y = e.clientY + document.body.scrollTop;
-        }
+        const scrollX = window.pageXOffset ?? window.scrollX ?? document.documentElement.scrollLeft ?? (document.body ? document.body.scrollLeft : 0);
+        const scrollY = window.pageYOffset ?? window.scrollY ?? document.documentElement.scrollTop ?? (document.body ? document.body.scrollTop : 0);
+        x = e.clientX + scrollX;
+        y = e.clientY + scrollY;
     } else {
         return;
     }
@@ -38,7 +37,7 @@ function gwPopup(e, layerId, autoClose) {
     gwActivePopup.style.visibility = 'visible';
 
     if (autoClose) {
-        clearTimeout(gwTimeoutId);
+        window.clearTimeout(gwTimeoutId);
         gwTimeoutId = 0;
 
         gwTimeoutId = window.setTimeout(gwCloseActive, 2000);
@@ -54,37 +53,42 @@ function gwPopup(e, layerId, autoClose) {
 }
 
 /**
- * @param {Event} e
- * @param {String} aid
+ * @param {MouseEvent} e
+ * @param {string|number} aid
  */
 function downloadPopup(e, aid) {
     gwCloseActive();
-    var title = document.getElementById('pun-title'),
-        body = document.getElementById('pun-body'),
-        desc = document.getElementById('pun-desc'),
-        funcdata = ATTACH_DATA[aid];
-    var atime = funcdata[0];
-    var adescr = funcdata[1];
-    var acmt = funcdata[2];
-    var athumb = funcdata[3];
-    var can_download = funcdata[4];
 
-    if (can_download) {
-        adescr = '<a href="./download.php?aid=' + aid + '" title="download" class="att_filename">' + adescr;
+    const funcdata = typeof ATTACH_DATA !== 'undefined' && ATTACH_DATA ? ATTACH_DATA[aid] : null;
+    if (!funcdata) {
+        return;
     }
-    if (athumb != '') {
-        adescr += '<br /><img src="./' + athumb + '" alt="" /><br />';
+
+    const title = document.getElementById('pun-title');
+    const body = document.getElementById('pun-body');
+    const desc = document.getElementById('pun-desc');
+    const atime = funcdata[0];
+    let adescr = funcdata[1];
+    const acmt = funcdata[2];
+    const athumb = funcdata[3];
+    const canDownload = funcdata[4];
+
+    if (canDownload) {
+        adescr = '<a href="./download.php?aid=' + encodeURIComponent(aid) + '" title="download" class="att_filename">' + adescr;
     }
-    if (can_download) {
+    if (athumb) {
+        adescr += '<br /><img src="./' + encodeURI(athumb) + '" alt="" /><br />';
+    }
+    if (canDownload) {
         adescr += '</a>';
     }
-    if (athumb != '') {
+    if (athumb) {
         adescr += '<strong>BBcode</strong>: <input type="text" onclick="this.select();" value="::thumb' + aid + '::" /><br />';
     }
 
-    title.innerHTML = '#' + aid + ': ' + atime;
+    title.textContent = '#' + aid + ': ' + atime;
     desc.innerHTML = adescr;
-    body.innerHTML = acmt;
+    body.textContent = acmt;
 
     gwPopup(e, 'pun-popup', true);
 }

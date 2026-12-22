@@ -50,11 +50,4 @@ h2 span {background:url(../img/Novin/h2_icon.gif)}
 h2 span .conr {background:none;}
 div#footextra{color:#555;}
 html, body{
-scrollbar-arrow-color: #60A0DC;
-scrollbar-face-color: #111111;
-scrollbar-track-color: #3a3a3a;
-scrollbar-highlight-color: #222222;
-scrollbar-shadow-color: #000000;
-scrollbar-3dlight-color: #333333;
-scrollbar-darkshadow-color: #000000;
 }

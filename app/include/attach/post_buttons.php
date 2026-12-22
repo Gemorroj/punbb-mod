@@ -15,19 +15,13 @@ Outgoing variables:
 $attachments: array - cache of attachments records
  */
 
-JsHelper::getInstance()->add(pun_public_url('js/reply.js'));
-JsHelper::getInstance()->addInternal('
-var post_form = \''.$focus_element[0].'\';
-var txt	 = \'\';
-var text_enter_title = \''.$lang_fu['JS enter title'].'\';
-var text_enter_url = \''.$lang_fu['JS enter url'].'\';
-var text_enter_url_name = \''.$lang_fu['JS enter url name'].'\';
-var text_enter_image = \''.$lang_fu['JS enter image'].'\';
-var text_enter_email = \''.$lang_fu['JS enter email'].'\';
-var error_no_url = \''.$lang_fu['JS no url'].'\';
-var error_no_title = \''.$lang_fu['JS no title'].'\';
-var error_no_email = \''.$lang_fu['JS no email'].'\';
-');
+JsHelper::getInstance()->addInternal('window.editorLang = '.\pun_json_for_js([
+    'enterTitle' => $lang_fu['JS enter title'],
+    'enterUrl' => $lang_fu['JS enter url'],
+    'enterUrlName' => $lang_fu['JS enter url name'],
+    'enterImage' => $lang_fu['JS enter image'],
+    'enterEmail' => $lang_fu['JS enter email'],
+]).';');
 ?>
 <div id="buttonmenu">
     <ul>
@@ -208,7 +202,7 @@ var error_no_email = \''.$lang_fu['JS no email'].'\';
         include_once PUN_ROOT.'include/parser.php';
 
 foreach (\array_combine($smiley_img, $smiley_text) as $k => $v) {
-    echo '<img src="'.pun_public_url('img/smilies/'.$k).'" alt="'.$v.'" style="cursor: pointer" onclick="return insert_text(\' '.$v.' \', \'\');"/> ';
+    echo '<img src="'.\pun_public_url('img/smilies/'.$k).'" alt="'.$v.'" style="cursor: pointer" onclick="return insert_text(\' '.$v.' \', \'\');"/> ';
 }
 ?>
     </div>

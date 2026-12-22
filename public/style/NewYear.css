@@ -1,5 +1,3 @@
-@import url(imports/base.css);
-@import url(imports/NewYear_cs.css);
 .pun, .pun input, .pun select, .pun textarea, .pun optgroup {
 font-family: Verdana, Arial, Helvetica, sans-serif
 }

@@ -1,12 +1,15 @@
-function process_form(f) {
-    for (var e, i = 0, l = f.length; i < l; i++) {
-        e = f.elements[i];
-        if (e.name && e.name.substring(0, 4) === "req_") {
-            if (e.type && (e.type === "text" || e.type === "textarea" || e.type === "password" || e.type === "file") && e.value === "") {
-                window.alert('"' + reqFormLang[e.name] + '" - ' + reqField);
-                e.focus();
-                return false;
-            }
+function process_form(form) {
+    for (const element of form.elements) {
+        if (!element.name || !element.name.startsWith('req_')) {
+            continue;
+        }
+
+        const type = element.type;
+        if ((type === 'text' || type === 'textarea' || type === 'password' || type === 'file') && element.value === '') {
+            const field = window.reqFormLang ? window.reqFormLang[element.name] : element.name;
+            window.alert('"' + field + '" - ' + (window.reqField || ''));
+            element.focus();
+            return false;
         }
     }
 

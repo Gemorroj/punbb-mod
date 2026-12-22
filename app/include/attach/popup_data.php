@@ -21,7 +21,7 @@ if (@$attachments) {
     $pview_height = $pun_config['file_preview_height'];
     $pview_width = $pun_config['file_preview_width'];
 
-    $tmp = [];
+    $data = [];
     foreach ($attachments as $post_attachments) {
         foreach ($post_attachments as $attachment) {
             // generate preview images just-in-time
@@ -30,20 +30,23 @@ if (@$attachments) {
                 $thumb_fname = \require_thumb($attachment['id'], $attachment['location'], $thumb_width, $thumb_height, true);
                 $img_size = ' ('.$regs[1].' '.$attachment['image_dim'].')';
             } else {
-                $thumb_fname = $img_size = null;
+                $thumb_fname = $img_size = '';
             }
 
-            $tmp[] = "'".$attachment['id']."': ['".\format_time($attachment['uploaded']).
-                "','".\pun_htmlspecialchars($attachment['filename'])."','".$lang_fu['Size'].
-                ': '.\round($attachment['size'] / 1024, 1).'kb '.$img_size.' '.$lang_fu['Downloads'].
-                ': '.$attachment['downloads']."','".$thumb_fname."',".(int) ($attachment['can_download'] ?? $can_download).']';
+            $data[$attachment['id']] = [
+                \format_time($attachment['uploaded']),
+                \pun_htmlspecialchars($attachment['filename']),
+                $lang_fu['Size'].': '.\round($attachment['size'] / 1024, 1).'kb '.$img_size.' '.$lang_fu['Downloads'].': '.$attachment['downloads'],
+                $thumb_fname,
+                (int) ($attachment['can_download'] ?? $can_download),
+            ];
         }
     }
 
-    JsHelper::getInstance()->addInternal('ATTACH_DATA={'.\implode(',', $tmp).'};');
-    unset($tmp);
+    JsHelper::getInstance()->addInternal('ATTACH_DATA='.\pun_json_for_js((object) $data).';');
+    unset($data);
 }
 
-JsHelper::getInstance()->add(pun_public_url('js/popup_data.js'));
+JsHelper::getInstance()->add(\pun_public_url('js/popup_data.js'));
 
 echo '<div id="pun-popup" class="punpopup"><p id="pun-title" class="popup-title">title</p><p id="pun-desc" class="popup-desc">Description</p><p id="pun-body" class="popup-body">Body</p></div>';

@@ -59,7 +59,7 @@
         <strong>{$lang_registration.$Image_verification}</strong><br/>
         <img src="{$pun_config.o_base_url}/captcha.php?{uniqid('captcha', true)}" alt=""/><br/>
         <strong>{$lang_registration.$Image_text}</strong><br/>
-        <input type="text" name="req_image_" maxlength="4" autocomplete="off" required="required" /><br/>
+        <input type="text" name="req_image_" maxlength="6" autocomplete="off" required="required" /><br/>
         {$lang_registration.$Image_info}
     </div>
 {/if}
