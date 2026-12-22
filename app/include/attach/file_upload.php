@@ -155,7 +155,7 @@ function delete_orphans()
     while (\count($files) > 0) {
         $file = $files[0];
         $basename = \basename($file);
-        if ('index.html' !== $basename && '.htaccess' !== $basename) {
+        if ('.gitkeep' !== $basename) {
             $log[] = 'File "'.$file.'": No related record - Deleted';
             \unlink(PUN_ROOT.$file);
         }
@@ -192,7 +192,7 @@ function delete_all_thumbnails()
 
     while (\count($thumbs) > 0) {
         $file = $thumbs[0];
-        if ('index.html' !== $file && '.htaccess' !== $file && $file[0].$file[1].$file[2].$file[3] !== 'err_') {
+        if ($file[0].$file[1].$file[2].$file[3] !== 'err_') {
             $log[] = $file.' - Deleted';
             \unlink($thumbs_dir.$file);
         }

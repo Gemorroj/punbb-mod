@@ -1,6 +1,5 @@
 <?php
 
-
 require_once PUN_ROOT.'include/common.php';
 
 // + REAL MARK TOPIC AS READ MOD
@@ -204,8 +203,7 @@ $page_title = $pun_config['o_board_title'].' / '.$cur_forum['forum_name'];
 $smarty->assign('page_title', $page_title);
 
 if (1 == $pun_config['o_quickjump']) {
-    $forum_id = $id;
-    $smarty->assign('quickjump', include PUN_ROOT.'include/wap_quickjump.php');
+    $smarty->assign('quickjump', \generate_quickjump_html($id, true));
 }
 
 $smarty->assign('is_admmod', $is_admmod);

@@ -2,13 +2,11 @@
 
 class JsHelper
 {
-    protected $js = [];
-    protected $jsInternal = [];
-
-    /**
-     * @var JsHelper
-     */
-    private static $instance;
+    /** @var string[] */
+    protected array $js = [];
+    /** @var string[] */
+    protected array $jsInternal = [];
+    private static ?self $instance = null;
 
     private function __construct()
     {
@@ -18,10 +16,7 @@ class JsHelper
     {
     }
 
-    /**
-     * @return self
-     */
-    public static function getInstance()
+    public static function getInstance(): self
     {
         if (null === self::$instance) {
             self::$instance = new self();
@@ -30,40 +25,28 @@ class JsHelper
         return self::$instance;
     }
 
-    /**
-     * @param string $path
-     */
-    public function add($path): void
+    public function add(string $path): void
     {
         if (!\in_array($path, $this->js, true)) {
             $this->js[] = $path;
         }
     }
 
-    /**
-     * @param string $path
-     */
-    public function addFirst($path): void
+    public function addFirst(string $path): void
     {
         if (!\in_array($path, $this->js, true)) {
             \array_unshift($this->js, $path);
         }
     }
 
-    /**
-     * @param string $script
-     */
-    public function addInternal($script): void
+    public function addInternal(string $script): void
     {
         if (!\in_array($script, $this->jsInternal, true)) {
             $this->jsInternal[] = $script;
         }
     }
 
-    /**
-     * @return string
-     */
-    public function headerOut()
+    public function headerOut(): string
     {
         $str = '';
         foreach ($this->js as $file) {
@@ -76,18 +59,12 @@ class JsHelper
         return $str;
     }
 
-    /**
-     * @return int
-     */
-    public function count()
+    public function count(): int
     {
         return \count($this->js);
     }
 
-    /**
-     * @return int
-     */
-    public function countInternal()
+    public function countInternal(): int
     {
         return \count($this->jsInternal);
     }

@@ -4,7 +4,7 @@ require PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
 
-require PUN_ROOT.'include/file_upload.php';
+require PUN_ROOT.'include/attach/file_upload.php';
 
 // если проверка капчей
 if (2 == $pun_user['g_post_replies']) {

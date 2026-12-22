@@ -50,8 +50,7 @@ if ('index' === $footer_style || 'search' === $footer_style) {
 
     // Display the "Jump to" drop list
     if (1 == $pun_config['o_quickjump']) {
-        // Load cached quickjump
-        echo include PUN_ROOT.'include/quickjump.php';
+        echo \generate_quickjump_html(isset($forum_id) ? (int) $forum_id : 0);
     }
 
     if ('viewforum' === $footer_style && $is_admmod) {

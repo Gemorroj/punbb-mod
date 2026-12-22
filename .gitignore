@@ -13,31 +13,28 @@ vendor/
 
 app/uploads/*
 app/uploaded/*
-!app/uploads/.htaccess
-!app/uploads/index.html
-!app/uploaded/.htaccess
-!app/uploaded/index.html
+!app/uploads/.gitkeep
+!app/uploaded/.gitkeep
 
 public/img/avatars/*
-!public/img/avatars/index.html
+!public/img/avatars/.gitkeep
 public/img/thumb/*
 !public/img/thumb/err_access.gif
 !public/img/thumb/err_none.gif
 !public/img/thumb/err_thumb.gif
-!public/img/thumb/index.html
 
 
 app/include/template/wap/xwab/cache/*
 app/include/template/wap/xwab/compiled/*
-!app/include/template/wap/xwab/cache/index.html
-!app/include/template/wap/xwab/compiled/index.html
+!app/include/template/wap/xwab/cache/.gitkeep
+!app/include/template/wap/xwab/compiled/.gitkeep
 
 app/include/template/wap/wap/cache/*
 app/include/template/wap/wap/compiled/*
-!app/include/template/wap/wap/cache/index.html
-!app/include/template/wap/wap/compiled/index.html
+!app/include/template/wap/wap/cache/.gitkeep
+!app/include/template/wap/wap/compiled/.gitkeep
 
 app/include/template/wap/new_line/cache/*
 app/include/template/wap/new_line/compiled/*
-!app/include/template/wap/new_line/cache/index.html
-!app/include/template/wap/new_line/compiled/index.html
+!app/include/template/wap/new_line/cache/.gitkeep
+!app/include/template/wap/new_line/compiled/.gitkeep

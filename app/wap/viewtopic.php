@@ -6,7 +6,7 @@ require_once PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
 
-require_once PUN_ROOT.'include/file_upload.php';
+require_once PUN_ROOT.'include/attach/file_upload.php';
 
 if (!$pun_user['g_read_board']) {
     \wap_message($lang_common['No view']);
@@ -279,8 +279,7 @@ $page_title = $pun_config['o_board_title'].' / '.$cur_topic['forum_name'].' / '.
 $smarty->assign('page_title', $page_title);
 
 if (1 == $pun_config['o_quickjump']) {
-    $forum_id = $cur_topic['forum_id'];
-    $smarty->assign('quickjump', include PUN_ROOT.'include/wap_quickjump.php');
+    $smarty->assign('quickjump', \generate_quickjump_html($cur_topic['forum_id'], true));
 }
 
 $smarty->assign('show_poll', $show_poll);

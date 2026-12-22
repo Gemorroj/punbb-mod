@@ -771,7 +771,7 @@ function delete_topic($topic_id): void
         // Delete attachments
         include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
 
-        include_once PUN_ROOT.'include/file_upload.php';
+        include_once PUN_ROOT.'include/attach/file_upload.php';
         \delete_post_attachments($post_ids);
 
         // Delete posts in topic
@@ -803,7 +803,7 @@ function delete_post($post_id, $topic_id): void
 
     include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
 
-    include_once PUN_ROOT.'include/file_upload.php';
+    include_once PUN_ROOT.'include/attach/file_upload.php';
     \delete_post_attachments($post_id);
 
     // Count number of replies in the topic
