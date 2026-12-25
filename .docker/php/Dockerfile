@@ -1,6 +1,4 @@
-# Как и у wapinet: dev-образ с main содержит новый install-php-extensions,
-# необходимый для установки расширений под PHP 8.6.
-FROM dunglas/frankenphp-dev:sha-74d7061-php8.6
+FROM dunglas/frankenphp:1.14-php8.6
 
 RUN set -eux; \
     apt-get update; \
