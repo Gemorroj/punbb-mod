@@ -67,6 +67,29 @@ final class FunctionsTest extends TestCase
         self::assertStringContainsString('\\u0027', $json);
     }
 
+    public function testPunDownloadDispositionKeepsSvgAsAttachment(): void
+    {
+        self::assertSame('attachment', \pun_download_disposition('image/svg+xml'));
+        self::assertSame('attachment', \pun_download_disposition('text/html'));
+        self::assertSame('inline', \pun_download_disposition('image/png'));
+        self::assertSame('inline', \pun_download_disposition('video/mp4'));
+        self::assertSame('inline', \pun_download_disposition('audio/mpeg'));
+    }
+
+    public function testMimeDetectsByContentNotExtension(): void
+    {
+        $path = \tempnam(\sys_get_temp_dir(), 'forum_mime_').'.jpg';
+        $source = \substr($path, 0, -\strlen('.jpg'));
+        \rename($source, $path);
+        \file_put_contents($path, '<html><body>not an image</body></html>');
+
+        try {
+            self::assertStringStartsWith('text/', \mime($path));
+        } finally {
+            @\unlink($path);
+        }
+    }
+
     public function testOnlineRefreshIntervalDependsOnTimeoutOnline(): void
     {
         global $pun_config;

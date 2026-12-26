@@ -289,7 +289,6 @@ function process_uploaded_files($tid, $pid, &$total_uploaded)
             }
 
             // Grab the tmp file location, and the original file name
-            $mime = $_FILES['attach']['type'][$key];
             $tmp_name = $_FILES['attach']['tmp_name'][$key];
             // there are some PHP exploits with fake filenames
             // file_exists() is not secure in this case!
@@ -299,6 +298,7 @@ function process_uploaded_files($tid, $pid, &$total_uploaded)
             $orig_name = $_FILES['attach']['name'][$key];
             $size = $_FILES['attach']['size'][$key];
             $file_ext = \strtolower(\get_file_extension($orig_name));
+            $mime = \mime($tmp_name);
 
             // Skip files with banned extensions
             if (!$file_ext || !\in_array($file_ext, $allowed_ext, true)) {
@@ -316,7 +316,13 @@ function process_uploaded_files($tid, $pid, &$total_uploaded)
 
             if (\in_array($file_ext, $image_ext, true)) {
                 // Skip files that have larger then allowed dimensions
-                [$width, $height, $type, $attr] = \getimagesize($tmp_name);
+                $image_info = @\getimagesize($tmp_name);
+                if (false === $image_info) {
+                    $result .= $orig_name.' '.$lang_fu['Not Image'].'.<br />';
+
+                    continue;
+                }
+                [$width, $height, $type] = $image_info;
                 if (!$width || !$height) {
                     $result .= $orig_name.' '.$lang_fu['Not Image'].'.<br />';
 
@@ -328,6 +334,7 @@ function process_uploaded_files($tid, $pid, &$total_uploaded)
                     continue;
                 }
                 $dim = $width.'x'.$height;
+                $mime = \image_type_to_mime_type($type);
             } else {
                 $dim = null;
             }

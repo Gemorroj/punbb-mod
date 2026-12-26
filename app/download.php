@@ -14,7 +14,7 @@ $aid = (int) $_GET['aid'];
 // Retrieve attachment info and permissions
 $result_attach = $db->query(
     '
-    SELECT a.filename, a.location, a.mime, p.poster_id, f.moderators, fp.file_download
+    SELECT a.filename, a.location, p.poster_id, f.moderators, fp.file_download
     FROM '.$db->prefix.'attachments AS a
     INNER JOIN '.$db->prefix.'posts AS p ON p.id=a.post_id
     INNER JOIN '.$db->prefix.'topics AS t ON t.id=p.topic_id
@@ -29,7 +29,7 @@ if (!$db->num_rows($result_attach)) {
     \error('There are no attachment or access denied', __FILE__, __LINE__);
 }
 
-[$file, $location, $mime, $poster_id, $moderators, $file_download] = $db->fetch_row($result_attach);
+[$file, $location, $poster_id, $moderators, $file_download] = $db->fetch_row($result_attach);
 
 // Sort out who the moderators are and if we are currently a moderator (or an admin)
 $mods_array = [];
@@ -42,12 +42,13 @@ $can_download = (!$file_download && 1 == $pun_user['g_file_download']) || 1 == $
 // author of post always can download his attachments
 // other users can has rights or not
 
-$is_image = \preg_match('/^image\/(?:.*)$/i', $mime);
+$mime = \mime(PUN_ROOT.$location);
+$is_image = \str_starts_with($mime, 'image/');
 
 if (!$can_download && !($poster_id == $pun_user['id'])) {
     if ($is_image) {
         // show noaccess icon instead of image
-        \download(\pun_public_path($pun_config['file_thumb_path'].'err_access.gif'), 'err_access.gif', 'image/gif');
+        \download(\pun_public_path($pun_config['file_thumb_path'].'err_access.gif'), 'err_access.gif');
     } else {
         \message('Access denied');
     }

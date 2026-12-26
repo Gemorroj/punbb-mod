@@ -1497,7 +1497,6 @@ function mime($file, $default = 'application/octet-stream')
     if (\function_exists('finfo_open') && \is_file($file)) {
         $finfo = \finfo_open(\FILEINFO_MIME_TYPE);
         $mime = \finfo_file($finfo, $file);
-        \finfo_close($finfo);
     }
 
     // если нет, ставим MIME в зависимости от расширения
@@ -1738,20 +1737,27 @@ function mime($file, $default = 'application/octet-stream')
     return $mime;
 }
 
-function download($path, $name, $mime = null): void
+function pun_download_disposition(string $mime): string
+{
+    $mime = \strtolower($mime);
+    if (\str_contains($mime, 'svg')) {
+        return 'attachment';
+    }
+
+    return \str_starts_with($mime, 'image/') || \str_starts_with($mime, 'video/') || \str_starts_with($mime, 'audio/')
+        ? 'inline'
+        : 'attachment';
+}
+
+function download($path, $name, ?string $mime = null): void
 {
     global $db;
 
-    if (!$mime || 'application/octet-stream' === $mime) {
-        $mime = \mime($path);
-    }
-
-    $disposition = 'attachment';
-    if (\str_starts_with($mime, 'image/') || \str_starts_with($mime, 'video/') || \str_starts_with($mime, 'audio/')) {
-        $disposition = 'inline';
-    }
+    $mime = $mime ?: \mime($path);
+    $disposition = \pun_download_disposition($mime);
 
     \header('Content-Type: '.$mime);
+    \header('X-Content-Type-Options: nosniff');
     \header('Content-Disposition: '.$disposition.'; filename*=UTF-8\'\''.\rawurlencode($name));
     \header('Content-Length: '.\filesize($path));
     \header('Content-Transfer-Encoding: binary');

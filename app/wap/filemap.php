@@ -1,6 +1,5 @@
 <?php
 
-
 require PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
@@ -111,7 +110,7 @@ if ($fid_list) {
         '
         SELECT f.cat_id,
         t.forum_id, t.id AS tid, t.subject, t.last_post, t.poster, t.posted,
-        a.id AS id, a.mime, a.uploaded, a.image_dim, a.filename, a.downloads, a.location, a.size
+        a.id AS id, a.uploaded, a.image_dim, a.filename, a.downloads, a.location, a.size
         FROM '.$db->prefix.'attachments AS a
         INNER JOIN '.$db->prefix.'topics AS t ON a.topic_id=t.id
         INNER JOIN '.$db->prefix.'forums AS f ON f.id = t.forum_id
@@ -126,6 +125,7 @@ if ($fid_list) {
 
     while ($row = $db->fetch_assoc($result)) {
         // can user download this attachment? it depends on per-forum permissions
+        $row['mime'] = \mime(PUN_ROOT.$row['location']);
         $row['can_download'] = $forums[$row['forum_id']]['can_download'];
         $attachments[$row['id']][] = $row;
     }

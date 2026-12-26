@@ -336,9 +336,8 @@ if ('change_pass' == $action) {
         }
 
         if (\is_uploaded_file($uploaded_file['tmp_name'])) {
-            $allowed_types = ['image/gif', 'image/jpeg', 'image/pjpeg', 'image/png',
-                'image/x-png', ];
-            if (!\in_array($uploaded_file['type'], $allowed_types)) {
+            $allowed_types = ['image/gif', 'image/jpeg', 'image/png'];
+            if (!\in_array(\mime($uploaded_file['tmp_name']), $allowed_types, true)) {
                 \message($lang_profile['Bad type']);
             }
 
