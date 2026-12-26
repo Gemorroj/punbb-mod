@@ -1,7 +1,5 @@
 <?php
 
-\mysqli_report(\MYSQLI_REPORT_ERROR | \MYSQLI_REPORT_STRICT);
-
 $host = \getenv('FORUM_DB_HOST') ?: 'localhost';
 $username = \getenv('FORUM_DB_USER') ?: 'root';
 $password = \getenv('FORUM_DB_PASSWORD') ?: '';
@@ -20,18 +18,30 @@ if (isset($parts['port']) && (('http' === $scheme && 80 === $parts['port']) || (
 }
 $baseUrl = $scheme.'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '').($parts['path'] ?? '');
 
-$db = new mysqli($host, $username, $password, $database);
+$port = null;
+if (1 === \substr_count($host, ':')) {
+    [$candidate_host, $candidate_port] = \explode(':', $host, 2);
+    if (\ctype_digit($candidate_port)) {
+        $host = $candidate_host;
+        $port = $candidate_port;
+    }
+}
+$dsn = 'mysql:host='.$host;
+if (null !== $port) {
+    $dsn .= ';port='.$port;
+}
+$dsn .= ';dbname='.$database.';charset=utf8mb4';
+
+$db = new PDO($dsn, $username, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $result = $db->query("SHOW TABLES LIKE 'config'");
-if ($result->num_rows > 0) {
+if (false !== $result->fetchColumn()) {
     $stmt = $db->prepare("UPDATE `config` SET `conf_value` = ? WHERE `conf_name` = 'o_base_url'");
-    $stmt->bind_param('s', $baseUrl);
-    $stmt->execute();
-    $stmt->close();
-    $db->close();
+    $stmt->execute([$baseUrl]);
+    $db = null;
 
     \fwrite(\STDOUT, "Forum database already initialized; o_base_url = {$baseUrl}.\n");
     exit(0);
 }
-$db->close();
+$db = null;
 
 require \dirname(__DIR__, 2).'/bin/install.php';

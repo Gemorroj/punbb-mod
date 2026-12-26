@@ -76,7 +76,7 @@ apt install -y \
   php-zts-cli \
   php-zts-fileinfo \
   php-zts-gd \
-  php-zts-mysqli \
+  php-zts-pdo-mysql \
   php-zts-mysqlnd
 ```
 
@@ -87,7 +87,7 @@ apt install -y \
 ```bash
 php-zts -v
 php-zts --ini
-php-zts -r 'foreach (["fileinfo","gd","mbstring","mysqli","openssl","opcache"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
+php-zts -r 'foreach (["fileinfo","gd","mbstring","pdo_mysql","openssl","Zend OPcache"] as $e) printf("%s=%s\n", $e, extension_loaded($e) ? "ok" : "MISSING");'
 ```
 
 Пути deb-пакета: `/etc/php-zts/php.ini`, `/etc/php-zts/conf.d/*.ini`, `/etc/frankenphp/Caddyfile`.

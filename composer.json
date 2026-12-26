@@ -5,7 +5,7 @@
     "name": "gemorroj/punbb-mod",
     "require": {
         "php": ">=8.6",
-        "ext-mysqli": "*",
+        "ext-pdo_mysql": "*",
         "ext-json": "*",
         "ext-gd": "*",
         "ext-mbstring": "*",

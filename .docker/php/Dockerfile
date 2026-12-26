@@ -13,7 +13,7 @@ RUN set -eux; \
     install-php-extensions \
         gd \
         mbstring \
-        mysqli
+        pdo_mysql
 
 RUN set -eux; \
     install-php-extensions --unsupported-extensions=force \
