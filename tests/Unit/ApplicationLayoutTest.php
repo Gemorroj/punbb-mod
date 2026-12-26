@@ -82,10 +82,12 @@ final class ApplicationLayoutTest extends TestCase
     {
         $caddyfile = (string) \file_get_contents(PUN_PROJECT_ROOT.'.docker/frankenphp/Caddyfile');
         $dockerfile = (string) \file_get_contents(PUN_PROJECT_ROOT.'.docker/php/Dockerfile');
+        $mysqlDockerfile = (string) \file_get_contents(PUN_PROJECT_ROOT.'.docker/mysql/Dockerfile');
         $compose = (string) \file_get_contents(PUN_PROJECT_ROOT.'docker-compose.yml');
 
         self::assertStringContainsString(':8080 {', $caddyfile);
         self::assertStringContainsString('EXPOSE 8080', $dockerfile);
+        self::assertStringContainsString('FROM mysql:9.7', $mysqlDockerfile);
         self::assertStringContainsString('FORUM_BASE_URL: http://localhost:${FORUM_HTTP_PORT:-80}', $compose);
         self::assertStringContainsString("'127.0.0.1:\${FORUM_HTTP_PORT:-80}:8080'", $compose);
         self::assertStringContainsString("'127.0.0.1:\${FORUM_MYSQL_PORT:-3306}:3306'", $compose);

@@ -5,7 +5,7 @@
 PunBB forum mod (gemorroj/punbb-mod). Legacy-style PHP forum with WAP and WEB
 interfaces.
 
-- PHP >= 8.6, MySQL >= 8.4
+- PHP >= 8.6, MySQL >= 9.7
 - Web server: Apache 2 / Nginx / Angie / FrankenPHP (Caddy)
 - Dependencies via Composer (`composer.json`)
 

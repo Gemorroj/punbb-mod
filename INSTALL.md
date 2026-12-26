@@ -2,15 +2,14 @@
 
 Актуально для Ubuntu 26.04. Обзор проекта — в [`README.md`](README.md).
 
-Стек: FrankenPHP (classic mode, без worker), PHP 8.6, MySQL 8.4, systemd.
+Стек: FrankenPHP (classic mode, без worker), PHP 8.6, MySQL 9.7 LTS, systemd.
 Docker Compose из репозитория предназначен только для локальной разработки.
 
 ## Система
 
 ```bash
 apt update && apt dist-upgrade -y && apt autoremove --purge -y
-apt install -y curl wget git unzip htop mc cron
-systemctl enable --now cron
+apt install -y curl wget git unzip htop mc rsync
 install -d /var/www
 timedatectl set-timezone UTC
 
@@ -24,7 +23,7 @@ timedatectl set-timezone UTC
 cd /
 wget https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb
 dpkg -i mysql-apt-config_0.8.40-1_all.deb
-# в mysql-apt-config выбрать Ubuntu 26.04 (Resolute) и MySQL 8.4 LTS
+# в mysql-apt-config выбрать Ubuntu 26.04 (Resolute) и MySQL 9.7 LTS
 apt update
 apt install -y mysql-client mysql-server
 

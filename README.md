@@ -23,7 +23,7 @@
 
 ### Требования
 * Apache 2 / Nginx / Angie / FrankenPHP (Caddy)
-* MySQL >= 8.4
+* MySQL >= 9.7
 * PHP >= 8.6
 
 ### Установка:
@@ -49,7 +49,7 @@
 
 Docker Compose предназначен только для локальной разработки. Для продакшена используйте ручную установку по [`INSTALL.md`](INSTALL.md).
 
-Для локального запуска используется FrankenPHP с PHP 8.6 в classic mode и MySQL 8.4.
+Для локального запуска используется FrankenPHP с PHP 8.6 в classic mode и MySQL 9.7.
 При первом запуске контейнер `init` устанавливает Composer-зависимости и создаёт схему форума через `bin/install.php`.
 
 Структура проекта: `public/` — webroot (единственная PHP-точка входа `public/index.php` и
