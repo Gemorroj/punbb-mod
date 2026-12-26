@@ -4,7 +4,6 @@ if (isset($_GET['action'])) {
     \define('PUN_QUIET_VISIT', 1);
 }
 
-
 require PUN_ROOT.'include/common.php';
 
 // Load the misc.php language file
@@ -121,7 +120,9 @@ if ('rules' === $action) {
 
         include_once PUN_ROOT.'include/email.php';
 
-        \pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>');
+        if (!\pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>')) {
+            \message($lang_misc['E-mail send error']);
+        }
 
         \redirect(\htmlspecialchars($_POST['redirect_url']), $lang_misc['E-mail sent redirect']);
     }
@@ -204,6 +205,7 @@ if ('rules' === $action) {
         }
 
         // Should we e-mail the report?
+        $report_mail_failed = false;
         if (1 == $pun_config['o_report_method'] || 2 == $pun_config['o_report_method']) {
             // We send it to the complete mailing-list in one swoop
             if ($pun_config['o_mailing_list']) {
@@ -212,8 +214,14 @@ if ('rules' === $action) {
 
                 include_once PUN_ROOT.'include/email.php';
 
-                \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
+                if (!\pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message)) {
+                    $report_mail_failed = true;
+                }
             }
+        }
+
+        if ($report_mail_failed && 1 == $pun_config['o_report_method']) {
+            \message($lang_misc['E-mail send error']);
         }
 
         \redirect('viewtopic.php?pid='.$post_id.'#p'.$post_id, $lang_misc['Report redirect']);

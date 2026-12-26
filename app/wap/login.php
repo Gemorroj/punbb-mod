@@ -9,7 +9,6 @@ if (isset($_GET['action'])) {
     \define('PUN_QUIET_VISIT', 1);
 }
 
-
 require PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'wap/header.php';
@@ -112,11 +111,15 @@ if (isset($_POST['form_sent']) && 'in' === @$_GET['action']) {
             $mail_message = \str_replace('<base_url>', $pun_config['o_base_url'].'/', $mail_message);
             $mail_message = \str_replace('<board_mailer>', $pun_config['o_board_title'].' '.$lang_common['Mailer'], $mail_message);
 
+            $send_failed = false;
+
             // Loop through users we found
             while ($cur_hit = $db->fetch_assoc($result)) {
                 // Generate a new password and a new password activation code
                 $new_password = \random_pass(8);
                 $new_password_key = \random_pass(8);
+
+                $db->begin_transaction() || \error('Unable to start transaction', __FILE__, __LINE__, $db->error());
 
                 $db->query('UPDATE '.$db->prefix.'users SET activate_string=\''.\pun_hash($new_password).'\', activate_key=\''.$new_password_key.'\' WHERE id='.$cur_hit['id']) || \error('Unable to update activation data', __FILE__, __LINE__, $db->error());
 
@@ -125,7 +128,21 @@ if (isset($_POST['form_sent']) && 'in' === @$_GET['action']) {
                 $cur_mail_message = \str_replace('<activation_url>', $pun_config['o_base_url'].'/profile.php?id='.$cur_hit['id'].'&action=change_pass&key='.$new_password_key, $cur_mail_message);
                 $cur_mail_message = \str_replace('<new_password>', $new_password, $cur_mail_message);
 
-                \pun_mail($email, $mail_subject, $cur_mail_message);
+                if (!\pun_mail($email, $mail_subject, $cur_mail_message)) {
+                    $db->rollback();
+                    $send_failed = true;
+
+                    continue;
+                }
+
+                if (!$db->commit()) {
+                    $db->rollback();
+                    \error('Unable to commit password reset', __FILE__, __LINE__, $db->error());
+                }
+            }
+
+            if ($send_failed) {
+                \wap_message($lang_login['Forget mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
             }
 
             \wap_message($lang_login['Forget mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');

@@ -17,4 +17,5 @@ $lang_login = [
 
     // Forget password mail stuff
     'Forget mail' => 'An e-mail has been sent to the specified address with instructions on how to change your password. If it does not arrive you can contact the forum administrator at',
+    'Forget mail error' => 'Unable to send the password reset e-mail. Please try again later or contact the forum administrator at',
 ];

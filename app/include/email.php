@@ -277,8 +277,10 @@ function smtp_mail($to, $subject, $message, $headers = '')
 
     $smtp = \smtp_parse_address($pun_config['o_smtp_host']);
 
-    if (!($socket = \fsockopen($smtp['target'], $smtp['port'], $errno, $errstr, 15))) {
-        \error('Could not connect to smtp host "'.$pun_config['o_smtp_host'].'" ('.$errno.') ('.$errstr.')', __FILE__, __LINE__);
+    if (!($socket = @\fsockopen($smtp['target'], $smtp['port'], $errno, $errstr, 15))) {
+        \error_log('Could not connect to smtp host "'.$pun_config['o_smtp_host'].'" ('.$errno.') ('.$errstr.')');
+
+        return false;
     }
     \stream_set_timeout($socket, 15);
 
@@ -309,7 +311,9 @@ function smtp_mail($to, $subject, $message, $headers = '')
         @\fwrite($socket, 'QUIT'."\r\n");
     } catch (RuntimeException $e) {
         @\fclose($socket);
-        \error('Unable to send e-mail. Please contact the forum administrator with the following error message reported by the SMTP server: "'.$e->getMessage().'"', __FILE__, __LINE__);
+        \error_log('Unable to send e-mail. Please contact the forum administrator with the following error message reported by the SMTP server: "'.$e->getMessage().'"');
+
+        return false;
     }
     \fclose($socket);
 

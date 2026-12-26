@@ -10,6 +10,7 @@ $lang_misc = [
     'No e-mail message' => 'You must enter a message.',
     'Too long e-mail message' => 'Messages cannot be longer than 65535 characters (64 KB).',
     'E-mail sent redirect' => 'E-mail sent. Redirecting &#x2026;',
+    'E-mail send error' => 'Unable to send the e-mail. Please try again later.',
     'Send e-mail to' => 'Send e-mail to',
     'E-mail subject' => 'Subject',
     'E-mail message' => 'Message',

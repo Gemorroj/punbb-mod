@@ -60,7 +60,11 @@ while (false !== ($line = \fgets($conn, 512))) {
     } elseif (\str_starts_with($command, 'MAIL FROM:')) {
         \fwrite($conn, "250 OK\r\n");
     } elseif (\str_starts_with($command, 'RCPT TO:')) {
-        \fwrite($conn, "250 OK\r\n");
+        if ('limit' === $mode) {
+            \fwrite($conn, "550 Limit per day 501/500\r\n");
+        } else {
+            \fwrite($conn, "250 OK\r\n");
+        }
     } elseif ('DATA' === $command) {
         $in_data = true;
         \fwrite($conn, "354 End data with <CR><LF>.<CR><LF>\r\n");

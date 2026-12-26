@@ -4,7 +4,6 @@ if (isset($_GET['action'])) {
     \define('PUN_QUIET_VISIT', 1);
 }
 
-
 require PUN_ROOT.'include/common.php';
 
 require PUN_ROOT.'wap/header.php';
@@ -116,7 +115,9 @@ if ('markread' === $action) {
 
         require_once PUN_ROOT.'include/email.php';
 
-        \pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>');
+        if (!\pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>')) {
+            \wap_message($lang_misc['E-mail send error']);
+        }
 
         \wap_redirect($_POST['redirect_url']);
     }
@@ -182,6 +183,7 @@ if ('markread' === $action) {
         }
 
         // Should we e-mail the report?
+        $report_mail_failed = false;
         if (1 == $pun_config['o_report_method'] || 2 == $pun_config['o_report_method']) {
             // We send it to the complete mailing-list in one swoop
             if ($pun_config['o_mailing_list']) {
@@ -190,8 +192,14 @@ if ('markread' === $action) {
 
                 require_once PUN_ROOT.'include/email.php';
 
-                \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
+                if (!\pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message)) {
+                    $report_mail_failed = true;
+                }
             }
+        }
+
+        if ($report_mail_failed && 1 == $pun_config['o_report_method']) {
+            \wap_message($lang_misc['E-mail send error']);
         }
 
         \wap_redirect('viewtopic.php?pid='.$post_id.'#p'.$post_id);

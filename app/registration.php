@@ -192,6 +192,8 @@ if (isset($_GET['cancel'])) {
 
     $sex = (int) $_POST['req_sex'];
 
+    $db->begin_transaction() || \error('Unable to start transaction', __FILE__, __LINE__, $db->error());
+
     // Add the user
     $db->query('
         INSERT INTO '.$db->prefix.'users (
@@ -201,6 +203,34 @@ if (isset($_GET['cancel'])) {
         )
     ') || \error('Unable to create user', __FILE__, __LINE__, $db->error());
     $new_uid = $db->insert_id();
+
+    // Must the user verify the registration or do we log him/her in right now?
+    if (1 == $pun_config['o_regs_verify']) {
+        // Load the "welcome" template
+        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/welcome.tpl'));
+
+        // The first row contains the subject
+        $first_crlf = \strpos($mail_tpl, "\n");
+        $mail_subject = \trim(\substr($mail_tpl, 8, $first_crlf - 8));
+        $mail_message = \trim(\substr($mail_tpl, $first_crlf));
+
+        $mail_subject = \str_replace('<board_title>', $pun_config['o_board_title'], $mail_subject);
+        $mail_message = \str_replace('<base_url>', $pun_config['o_base_url'].'/', $mail_message);
+        $mail_message = \str_replace('<username>', $username, $mail_message);
+        $mail_message = \str_replace('<password>', $password1, $mail_message);
+        $mail_message = \str_replace('<login_url>', $pun_config['o_base_url'].'/login.php', $mail_message);
+        $mail_message = \str_replace('<board_mailer>', $pun_config['o_board_title'].' '.$lang_common['Mailer'], $mail_message);
+
+        if (!\pun_mail($email1, $mail_subject, $mail_message)) {
+            $db->rollback();
+            \message($lang_registration['Reg e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
+        }
+    }
+
+    if (!$db->commit()) {
+        $db->rollback();
+        \error('Unable to commit registration', __FILE__, __LINE__, $db->error());
+    }
 
     // If we previously found out that the e-mail was banned
     if ($banned_email && $pun_config['o_mailing_list']) {
@@ -226,25 +256,7 @@ if (isset($_GET['cancel'])) {
         \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
     }
 
-    // Must the user verify the registration or do we log him/her in right now?
     if (1 == $pun_config['o_regs_verify']) {
-        // Load the "welcome" template
-        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/welcome.tpl'));
-
-        // The first row contains the subject
-        $first_crlf = \strpos($mail_tpl, "\n");
-        $mail_subject = \trim(\substr($mail_tpl, 8, $first_crlf - 8));
-        $mail_message = \trim(\substr($mail_tpl, $first_crlf));
-
-        $mail_subject = \str_replace('<board_title>', $pun_config['o_board_title'], $mail_subject);
-        $mail_message = \str_replace('<base_url>', $pun_config['o_base_url'].'/', $mail_message);
-        $mail_message = \str_replace('<username>', $username, $mail_message);
-        $mail_message = \str_replace('<password>', $password1, $mail_message);
-        $mail_message = \str_replace('<login_url>', $pun_config['o_base_url'].'/login.php', $mail_message);
-        $mail_message = \str_replace('<board_mailer>', $pun_config['o_board_title'].' '.$lang_common['Mailer'], $mail_message);
-
-        \pun_mail($email1, $mail_subject, $mail_message);
-
         \message($lang_registration['Reg e-mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', true);
     }
 

@@ -11,6 +11,7 @@ final class SmtpTest extends TestCase
         if (!\defined('PUN')) {
             \define('PUN', 1);
         }
+        require_once PUN_ROOT.'include/functions.php';
         require_once PUN_ROOT.'include/email.php';
     }
 
@@ -125,6 +126,73 @@ final class SmtpTest extends TestCase
                 unset($GLOBALS['pun_config']);
             } else {
                 $GLOBALS['pun_config'] = $previous;
+            }
+        }
+    }
+
+    public function testSmtpMailReturnsFalseWhenRecipientRejected(): void
+    {
+        $previousConfig = $GLOBALS['pun_config'] ?? null;
+        $previousErrorLog = \ini_get('error_log');
+
+        try {
+            \ini_set('error_log', '/dev/null');
+            $result = $this->withFakeServer('limit', static function (int $port): bool {
+                $GLOBALS['pun_config'] = [
+                    'o_smtp_host' => '127.0.0.1:'.$port,
+                    'o_smtp_user' => 'user',
+                    'o_smtp_pass' => 'pass',
+                    'o_webmaster_email' => 'sender@example.com',
+                ];
+
+                return \smtp_mail('recipient@example.com', 'Subject', 'Message');
+            });
+
+            self::assertFalse($result);
+        } finally {
+            \ini_set('error_log', (string) $previousErrorLog);
+            if (null === $previousConfig) {
+                unset($GLOBALS['pun_config']);
+            } else {
+                $GLOBALS['pun_config'] = $previousConfig;
+            }
+        }
+    }
+
+    public function testPunMailReturnsFalseWhenSmtpRejectsMail(): void
+    {
+        $previousConfig = $GLOBALS['pun_config'] ?? null;
+        $previousLangCommon = $GLOBALS['lang_common'] ?? null;
+        $previousErrorLog = \ini_get('error_log');
+
+        try {
+            \ini_set('error_log', '/dev/null');
+            $result = $this->withFakeServer('limit', static function (int $port): bool {
+                $GLOBALS['pun_config'] = [
+                    'o_board_title' => 'Forum',
+                    'o_webmaster_email' => 'sender@example.com',
+                    'o_show_version' => '1.0',
+                    'o_smtp_host' => '127.0.0.1:'.$port,
+                    'o_smtp_user' => 'user',
+                    'o_smtp_pass' => 'pass',
+                ];
+                $GLOBALS['lang_common'] = ['Mailer' => 'Mailer'];
+
+                return \pun_mail('recipient@example.com', 'Subject', 'Message');
+            });
+
+            self::assertFalse($result);
+        } finally {
+            \ini_set('error_log', (string) $previousErrorLog);
+            if (null === $previousLangCommon) {
+                unset($GLOBALS['lang_common']);
+            } else {
+                $GLOBALS['lang_common'] = $previousLangCommon;
+            }
+            if (null === $previousConfig) {
+                unset($GLOBALS['pun_config']);
+            } else {
+                $GLOBALS['pun_config'] = $previousConfig;
             }
         }
     }

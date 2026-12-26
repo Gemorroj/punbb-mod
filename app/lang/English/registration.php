@@ -21,6 +21,7 @@ $lang_registration = [
 
     // Registration e-mail stuff
     'Reg e-mail' => 'Thank you for registering. Your password has been sent to the specified address. If it does not arrive you can contact the forum administrator at',
+    'Reg e-mail error' => 'Unable to send the registration e-mail. The account has not been created, please try again later or contact the forum administrator at',
     'Reg complete' => 'Registration complete. Logging in and redirecting &#x2026;',
 
     // Image Verification stuff

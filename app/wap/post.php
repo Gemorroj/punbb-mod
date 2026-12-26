@@ -312,6 +312,8 @@ if (isset($_POST['form_sent'])) {
 
                     // Loop through subscribed users and send e-mails
                     while ($cur_subscriber = $db->fetch_assoc($result)) {
+                        $cur_subscriber['language'] = \pun_safe_language((string) $cur_subscriber['language']);
+
                         // Is the subscription e-mail for $cur_subscriber['language'] cached or not?
                         if (!$notification_emails[$cur_subscriber['language']]) {
                             // Load the "new reply" template

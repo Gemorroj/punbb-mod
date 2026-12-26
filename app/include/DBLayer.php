@@ -160,9 +160,7 @@ class DBLayer
                 $result = true;
             }
         } catch (PDOException $e) {
-            $error_info = $e->errorInfo;
-            $this->last_error_no = isset($error_info[1]) ? (int) $error_info[1] : (int) $e->getCode();
-            $this->last_error_msg = $error_info[2] ?? $e->getMessage();
+            $this->set_pdo_error($e);
 
             if ($stat) {
                 $this->saved_queries[] = [$sql, 0];
@@ -234,6 +232,51 @@ class DBLayer
         }
     }
 
+    public function begin_transaction(): bool
+    {
+        if (!$this->link_id) {
+            return false;
+        }
+
+        try {
+            return $this->link_id->beginTransaction();
+        } catch (PDOException $e) {
+            $this->set_pdo_error($e);
+
+            return false;
+        }
+    }
+
+    public function commit(): bool
+    {
+        if (!$this->link_id) {
+            return false;
+        }
+
+        try {
+            return $this->link_id->commit();
+        } catch (PDOException $e) {
+            $this->set_pdo_error($e);
+
+            return false;
+        }
+    }
+
+    public function rollback(): bool
+    {
+        if (!$this->link_id) {
+            return false;
+        }
+
+        try {
+            return $this->link_id->rollBack();
+        } catch (PDOException $e) {
+            $this->set_pdo_error($e);
+
+            return false;
+        }
+    }
+
     public function escape(string $str): string
     {
         if (!$this->link_id) {
@@ -275,6 +318,13 @@ class DBLayer
         }
 
         return false;
+    }
+
+    private function set_pdo_error(PDOException $e): void
+    {
+        $error_info = $e->errorInfo;
+        $this->last_error_no = isset($error_info[1]) ? (int) $error_info[1] : (int) $e->getCode();
+        $this->last_error_msg = $error_info[2] ?? $e->getMessage();
     }
 }
 

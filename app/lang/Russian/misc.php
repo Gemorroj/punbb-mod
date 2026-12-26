@@ -10,6 +10,7 @@ $lang_misc = [
     'No e-mail message' => 'Вы должны ввести текст сообщения.',
     'Too long e-mail message' => 'Сообщение не может быть длиннее 65535 characters (64 KB).',
     'E-mail sent redirect' => 'Сообщение послано. Переадресация...',
+    'E-mail send error' => 'Не удалось отправить e-mail. Попробуйте позже.',
     'Send e-mail to' => 'Послать e-mail',
     'E-mail subject' => 'Заголовок',
     'E-mail message' => 'Сообщение',

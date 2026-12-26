@@ -189,21 +189,16 @@ if ('change_pass' == $action) {
             \message($lang_common['Invalid e-mail']);
         }
         // Check it it's a banned e-mail address
+        $banned_email = false;
         if (\is_banned_email($new_email, $pun_bans)) {
             if (!$pun_config['p_allow_banned_email']) {
                 \message($lang_prof_reg['Banned e-mail']);
-            } elseif ($pun_config['o_mailing_list']) {
-                $mail_subject = 'Alert - Banned e-mail detected';
-                $mail_message = 'User "'.$pun_user['username'].
-                    '" changed to banned e-mail address: '.$new_email."\n\n".'User profile: '.
-                    $pun_config['o_base_url'].'/profile.php?id='.$id."\n\n".'-- '."\n".
-                    'Forum Mailer'."\n".'(Do not reply to this message)';
-
-                \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
             }
+            $banned_email = true;
         }
 
         // Check if someone else already has registered with that e-mail address
+        $dupe_list = [];
         $result = $db->query('SELECT id, username FROM '.$db->prefix.'users WHERE email=\''.$db->escape($new_email).'\'');
         if (!$result) {
             \error('Unable to fetch user info', __FILE__, __LINE__, $db->error());
@@ -211,22 +206,15 @@ if ('change_pass' == $action) {
         if ($db->num_rows($result)) {
             if (!$pun_config['p_allow_dupe_email']) {
                 \message($lang_prof_reg['Dupe e-mail']);
-            } elseif ($pun_config['o_mailing_list']) {
-                while ($cur_dupe = $db->fetch_assoc($result)) {
-                    $dupe_list[] = $cur_dupe['username'];
-                }
-
-                $mail_subject = 'Alert - Duplicate e-mail detected';
-                $mail_message = 'User "'.$pun_user['username'].
-                    '" changed to an e-mail address that also belongs to: '.\implode(', ', $dupe_list).
-                    "\n\n".'User profile: '.$pun_config['o_base_url'].'/profile.php?id='.$id.
-                    "\n\n".'-- '."\n".'Forum Mailer'."\n".'(Do not reply to this message)';
-
-                \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
+            }
+            while ($cur_dupe = $db->fetch_assoc($result)) {
+                $dupe_list[] = $cur_dupe['username'];
             }
         }
 
         $new_email_key = \random_pass(8);
+
+        $db->begin_transaction() || \error('Unable to start transaction', __FILE__, __LINE__, $db->error());
 
         $db->query('UPDATE '.$db->prefix.'users SET activate_string=\''.$db->escape($new_email).'\', activate_key=\''.$new_email_key.'\' WHERE id='.$id)
             || \error('Unable to update activation data', __FILE__, __LINE__, $db->error());
@@ -247,7 +235,36 @@ if ('change_pass' == $action) {
         $mail_message = \str_replace('<board_mailer>', $pun_config['o_board_title'].' '.
             $lang_common['Mailer'], $mail_message);
 
-        \pun_mail($new_email, $mail_subject, $mail_message);
+        if (!\pun_mail($new_email, $mail_subject, $mail_message)) {
+            $db->rollback();
+            \message($lang_profile['Activate e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].
+                '">'.$pun_config['o_admin_email'].'</a>.');
+        }
+
+        if (!$db->commit()) {
+            $db->rollback();
+            \error('Unable to commit e-mail change', __FILE__, __LINE__, $db->error());
+        }
+
+        if ($banned_email && $pun_config['o_mailing_list']) {
+            $mail_subject = 'Alert - Banned e-mail detected';
+            $mail_message = 'User "'.$pun_user['username'].
+                '" changed to banned e-mail address: '.$new_email."\n\n".'User profile: '.
+                $pun_config['o_base_url'].'/profile.php?id='.$id."\n\n".'-- '."\n".
+                'Forum Mailer'."\n".'(Do not reply to this message)';
+
+            \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
+        }
+
+        if ($dupe_list && $pun_config['o_mailing_list']) {
+            $mail_subject = 'Alert - Duplicate e-mail detected';
+            $mail_message = 'User "'.$pun_user['username'].
+                '" changed to an e-mail address that also belongs to: '.\implode(', ', $dupe_list).
+                "\n\n".'User profile: '.$pun_config['o_base_url'].'/profile.php?id='.$id.
+                "\n\n".'-- '."\n".'Forum Mailer'."\n".'(Do not reply to this message)';
+
+            \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
+        }
 
         \message($lang_profile['Activate e-mail sent'].' <a href="mailto:'.$pun_config['o_admin_email'].
             '">'.$pun_config['o_admin_email'].'</a>.', true);
