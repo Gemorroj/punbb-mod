@@ -3,7 +3,7 @@
 // Настройки
 // $_SERVER['REMOTE_ADDR'] = (isset($_SERVER['HTTP_X_REAL_IP']) && preg_match('/^([1-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])(\.([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])){3}$/', $_SERVER['HTTP_X_REAL_IP'])) ? $_SERVER['HTTP_X_REAL_IP'] : $_SERVER['REMOTE_ADDR']; // nginx/angie
 
-$db_host = \getenv('FORUM_DB_HOST') ?: 'localhost'; // Хост
+$db_host = \getenv('FORUM_DB_HOST') ?: '127.0.0.1'; // Хост
 $db_name = \getenv('FORUM_DB_NAME') ?: 'forum';     // Имя БД
 $db_username = \getenv('FORUM_DB_USER') ?: 'root';  // Имя пользователя БД
 $db_password = \getenv('FORUM_DB_PASSWORD') ?: '';  // Пароль пользователя БД

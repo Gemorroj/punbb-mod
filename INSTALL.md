@@ -113,7 +113,7 @@ cd forum
 
 ```bash
 install -d /etc/php-zts/conf.d
-cat > /etc/php-zts/conf.d/99-forum.ini <<'INI'
+cat > /etc/php-zts/conf.d/zz-forum.ini <<'INI'
 memory_limit = 256M
 max_execution_time = 120
 max_input_time = 60
@@ -186,8 +186,8 @@ mysql -u root -p
 
 ```sql
 CREATE DATABASE IF NOT EXISTS forum CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'forum'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL ON forum.* TO 'forum'@'localhost';
+CREATE USER 'forum'@'127.0.0.1' IDENTIFIED BY 'password';
+GRANT ALL ON forum.* TO 'forum'@'127.0.0.1';
 QUIT;
 ```
 
@@ -195,7 +195,7 @@ QUIT;
 
 ```bash
 sudo -u www-data env \
-  FORUM_DB_HOST=localhost \
+  FORUM_DB_HOST=127.0.0.1 \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
   FORUM_DB_PASSWORD=password \
@@ -279,7 +279,7 @@ User=www-data
 Group=www-data
 WorkingDirectory=/var/www/forum
 
-Environment=FORUM_DB_HOST=localhost
+Environment=FORUM_DB_HOST=127.0.0.1
 Environment=FORUM_DB_NAME=forum
 Environment=FORUM_DB_USER=forum
 Environment=FORUM_DB_PASSWORD=password
@@ -338,7 +338,7 @@ cd /var/www/forum
 git pull
 php-zts ../composer.phar install --no-dev --optimize-autoloader
 sudo -u www-data env \
-  FORUM_DB_HOST=localhost \
+  FORUM_DB_HOST=127.0.0.1 \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
   FORUM_DB_PASSWORD=password \

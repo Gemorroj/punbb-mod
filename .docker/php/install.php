@@ -1,6 +1,6 @@
 <?php
 
-$host = \getenv('FORUM_DB_HOST') ?: 'localhost';
+$host = \getenv('FORUM_DB_HOST') ?: '127.0.0.1';
 $username = \getenv('FORUM_DB_USER') ?: 'root';
 $password = \getenv('FORUM_DB_PASSWORD') ?: '';
 $database = \getenv('FORUM_DB_NAME') ?: 'forum';
