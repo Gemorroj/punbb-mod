@@ -13,7 +13,6 @@
     {/if}
 
     {if ! $pun_user.is_guest}
-        {$lang_common.$Link_separator_m}<a href="uploads.php">{$lang_common.Uploader}</a>
         {$lang_common.$Link_separator_m}<a href="filemap.php">{$lang_common.Attachments}</a>
     {/if}
 </div>

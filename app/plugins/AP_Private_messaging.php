@@ -9,30 +9,36 @@ if (!\defined('PUN')) {
 \define('PLUGIN_VERSION', '1.2.3 mod');
 
 if (isset($_POST['form_sent'])) {
-    $form = \array_map('trim', $_POST['form']);
-    $allow = \array_map('trim', $_POST['allow']);
-    $limit = \array_map('trim', $_POST['limit']);
+    $form = \is_array($_POST['form'] ?? null)
+        ? \array_map(static function ($value): string {
+            return \is_scalar($value) ? \trim((string) $value) : '';
+        }, $_POST['form'])
+        : [];
+    $allow = \is_array($_POST['allow'] ?? null) ? \array_map('intval', $_POST['allow']) : [];
+    $limit = \is_array($_POST['limit'] ?? null) ? \array_map('intval', $_POST['limit']) : [];
+    $allowedFormKeys = ['pms_enabled', 'pms_mess_per_page'];
 
     foreach ($form as $key => $input) {
-        // Only update values that have changed
-        if ((isset($pun_config['o_'.$key])) || (null == $pun_config['o_'.$key])) {
-            if ($pun_config['o_'.$key] != $input) {
-                if ('' != $input || \is_int($input)) {
-                    $value = '\''.$db->escape($input).'\'';
-                } else {
-                    $value = 'NULL';
-                }
+        if (!\in_array((string) $key, $allowedFormKeys, true)) {
+            continue;
+        }
 
-                $db->query('UPDATE '.$db->prefix.'config SET conf_value='.$value.' WHERE conf_name=\'o_'.$key.'\'') || \error('Unable to update board config', __FILE__, __LINE__, $db->error());
-            }
+        if ('pms_enabled' === $key) {
+            $input = (int) $input ? '1' : '0';
+        } else {
+            $input = (string) \max(0, (int) $input);
+        }
+
+        if ((string) ($pun_config['o_'.$key] ?? '') !== $input) {
+            $db->query('UPDATE '.$db->prefix.'config SET conf_value=\''.$db->escape($input).'\' WHERE conf_name=\'o_'.$db->escape($key).'\'') || \error('Unable to update board config', __FILE__, __LINE__, $db->error());
         }
     }
 
     foreach ($allow as $id => $set) {
-        $db->query('UPDATE `'.$db->prefix.'groups` SET g_pm='.$set.' WHERE g_id='.$id) || \error('Unable to change permissions.', __FILE__, __LINE__, $db->error());
+        $db->query('UPDATE `'.$db->prefix.'groups` SET g_pm='.((int) $set ? 1 : 0).' WHERE g_id='.(int) $id) || \error('Unable to change permissions.', __FILE__, __LINE__, $db->error());
     }
     foreach ($limit as $id => $set) {
-        $db->query('UPDATE `'.$db->prefix.'groups` SET g_pm_limit='.(int) $set.' WHERE g_id='.$id) || \error('Unable to change permissions.', __FILE__, __LINE__, $db->error());
+        $db->query('UPDATE `'.$db->prefix.'groups` SET g_pm_limit='.(int) $set.' WHERE g_id='.(int) $id) || \error('Unable to change permissions.', __FILE__, __LINE__, $db->error());
     }
 
     \redirect('admin_loader.php?plugin=AP_Private_messaging.php', 'Опции обновлены. Перенаправление &#x2026;');

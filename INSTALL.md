@@ -148,7 +148,6 @@ cd /var/www/forum
 
 chown -R www-data:www-data \
   app/uploads \
-  app/uploaded \
   public/img/avatars \
   public/img/thumb \
   app/include/template/wap/new_line/cache \
@@ -160,7 +159,6 @@ chown -R www-data:www-data \
 
 chmod -R u+rwX,g+rwX,o-rwx \
   app/uploads \
-  app/uploaded \
   public/img/avatars \
   public/img/thumb \
   app/include/template/wap/new_line/cache \

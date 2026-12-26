@@ -298,6 +298,15 @@ if ('0.6.2' == $version) {
     $version = '0.7.0';
 }
 
+if (!$errors) {
+    foreach (['uploaded', 'uploads_conf', 'uploads_types'] as $legacyUploadsTable) {
+        $query = $db->query('DROP TABLE IF EXISTS `'.$db->prefix.$legacyUploadsTable.'`');
+        if (!$query) {
+            $errors[] = \var_export($db->error(), true);
+        }
+    }
+}
+
 if ($errors) {
     foreach ($errors as $updateError) {
         \fwrite(\STDERR, $updateError."\n");

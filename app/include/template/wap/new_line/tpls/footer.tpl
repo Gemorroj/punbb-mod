@@ -12,7 +12,6 @@
 {if $basename == 'profile.php' ||
 $basename == 'search.php' ||
 $basename == 'userlist.php' ||
-$basename == 'uploads.php' ||
 $basename == 'message_list.php' ||
 $basename == 'message_send.php' ||
 $basename == 'help.php' ||
@@ -34,7 +33,6 @@ $basename == 'index.php'}
     {/if}
 
     {if ! $pun_user.is_guest}
-        {$lang_common.$Link_separator_m}<a href="uploads.php">{$lang_common.Uploader}</a>
         {$lang_common.$Link_separator_m}<a href="filemap.php">{$lang_common.Attachments}</a>
     {/if}
 </div>

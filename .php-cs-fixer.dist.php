@@ -1,7 +1,7 @@
 <?php
 
 $finder = PhpCsFixer\Finder::create()
-    ->exclude(['cache', 'img', 'js', 'style', 'uploaded', 'uploads', 'include/template'])
+    ->exclude(['cache', 'img', 'js', 'style', 'uploads', 'include/template'])
     ->in('.');
 
 return (new PhpCsFixer\Config())

@@ -107,7 +107,6 @@ $lang_common = [
 
     // Stuff for the navigator (top of every page)
     'WAP' => 'Мобильная версия',
-    'Uploader' => 'Загрузки',
     'Index' => 'Главная',
     'User list' => 'Пользователи',
     'Rules' => 'Правила',

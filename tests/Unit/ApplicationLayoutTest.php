@@ -49,7 +49,6 @@ final class ApplicationLayoutTest extends TestCase
             PUN_ROOT.'include/common.php',
             PUN_ROOT.'include/functions.php',
             PUN_ROOT.'uploads',
-            PUN_ROOT.'uploaded',
             PUN_ROOT.'plugins',
             PUN_ROOT.'lang',
             PUN_PROJECT_ROOT.'vendor/autoload.php',

@@ -20,14 +20,21 @@ if (@$_POST['form_sent']) {
     {message($lang_common['Bad referrer']);}
     */
 
-    $form = \array_map('trim', $_POST['form']);
+    $form = \is_array($_POST['form'] ?? null)
+        ? \array_map(static function ($value): string {
+            return \is_scalar($value) ? \trim((string) $value) : '';
+        }, $_POST['form'])
+        : [];
 
     if (!$form['board_title']) {
         \message($lang_admin['options_fail_board_title']);
     }
 
     // Clean default_lang
-    $form['default_lang'] = \preg_replace('#[\.\\\/]#', '', $form['default_lang']);
+    $form['default_lang'] = \preg_replace('#[^a-zA-Z0-9_-]#', '', (string) ($form['default_lang'] ?? ''));
+    if (null === \pun_valid_language($form['default_lang'])) {
+        \message($lang_common['Bad request']);
+    }
 
     require PUN_ROOT.'include/email.php';
 

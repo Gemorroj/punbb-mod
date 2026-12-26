@@ -33,6 +33,30 @@ final class FunctionsTest extends TestCase
         }
     }
 
+    public function testPunSafeLanguageRejectsTraversalAndFallsBack(): void
+    {
+        global $pun_config;
+        $previous = $pun_config ?? null;
+
+        try {
+            $pun_config = ['o_default_lang' => 'English'];
+            self::assertSame('English', \pun_safe_language('English'));
+            self::assertSame('Russian', \pun_safe_language('Russian'));
+            self::assertSame('Russian', \pun_safe_language('../Russian'));
+            self::assertSame('English', \pun_safe_language('../uploaded'));
+            self::assertSame('English', \pun_safe_language('nonexistent'));
+            self::assertSame('English', \pun_safe_language(''));
+            self::assertNull(\pun_valid_language('../Russian'));
+            self::assertNull(\pun_valid_language('Russian/'));
+
+            $pun_config = ['o_default_lang' => '../uploaded'];
+            self::assertSame('Russian', \pun_safe_language('../uploaded'));
+            self::assertNull(\pun_valid_language('../uploaded'));
+        } finally {
+            $pun_config = $previous;
+        }
+    }
+
     public function testPunJsonForJsEscapesScriptAndQuotes(): void
     {
         $json = \pun_json_for_js(['value' => '</script><b>"\'&']);

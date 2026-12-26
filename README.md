@@ -41,9 +41,9 @@
 ------------
 ### Обновление форума:
 
-УДАЛЯЕМ ВСЕ ФАЙЛЫ, кроме данных в директориях app/uploaded/, app/uploads/, public/img/avatars/ и app/config.php.
+УДАЛЯЕМ ВСЕ ФАЙЛЫ, кроме данных в директориях app/uploads/, public/img/avatars/ и app/config.php.
 Заливаем файлы из архива, заносим нужные данные в app/config.php.
-Для обновления выполните `php bin/update.php` (в Docker: `docker compose exec -T php php bin/update.php`); существующие таблицы и данные БД сохраняются.
+Для обновления выполните `php bin/update.php` (в Docker: `docker compose exec -T php php bin/update.php`); существующие таблицы и данные БД сохраняются, кроме legacy-таблиц удалённого модуля загрузок (`uploaded`, `uploads_conf`, `uploads_types`), которые скрипт удаляет.
 
 ### Локальная разработка в Docker
 

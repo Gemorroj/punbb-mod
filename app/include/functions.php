@@ -54,6 +54,44 @@ function pun_public_url(string $path = ''): string
     return $base.'/'.\ltrim($path, '/');
 }
 
+function pun_valid_language(string $language): ?string
+{
+    if ('' !== $language
+        && !\str_contains($language, '/')
+        && !\str_contains($language, '\\')
+        && 1 === \preg_match('/^[a-zA-Z0-9_-]+$/', $language)
+        && \is_dir(PUN_ROOT.'lang/'.$language)
+        && \is_file(PUN_ROOT.'lang/'.$language.'/common.php')) {
+        return $language;
+    }
+
+    return null;
+}
+
+function pun_safe_language(string $language, ?string $default = null): string
+{
+    global $pun_config;
+
+    $language = \basename(\str_replace('\\', '/', $language));
+
+    if (null === $default && isset($pun_config['o_default_lang']) && \is_string($pun_config['o_default_lang'])) {
+        $default = $pun_config['o_default_lang'];
+    }
+
+    foreach ([$language, $default, 'Russian', 'English'] as $candidate) {
+        if (null === $candidate) {
+            continue;
+        }
+
+        $valid = \pun_valid_language($candidate);
+        if (null !== $valid) {
+            return $valid;
+        }
+    }
+
+    return 'English';
+}
+
 function pun_render_style_links(bool $with_elektra = false): string
 {
     global $pun_user, $pun_config;
@@ -132,8 +170,8 @@ function check_cookie(&$pun_user): void
         }
 
         // Set a default language if the user selected language no longer exists
-        if (!@\file_exists(PUN_ROOT.'lang/'.$pun_user['language'])) {
-            $pun_user['language'] = $pun_config['o_default_lang'];
+        if (null === \pun_valid_language((string) $pun_user['language'])) {
+            $pun_user['language'] = \pun_safe_language((string) $pun_config['o_default_lang']);
         }
 
         // Set a default style if the user selected style no longer exists
@@ -453,10 +491,6 @@ function generate_navlinks()
             $links[] = '<li id="navsearch"><a href="search.php">'.$lang_common['Search'].'</a>';
         }
 
-        if ($pun_config['uploads_conf'][$pun_user['group_id']]) {
-            $links[] = '<li id="nauploads"><a href="uploads.php">'.$lang_common['Uploader'].'</a>';
-        }
-
         $links[] = '<li id="navwap"><a href="wap/">'.$lang_common['WAP'].'</a>';
         $links[] = '<li id="navregister"><a href="registration.php">'.$lang_common['Register'].'</a>';
         $links[] = '<li id="navlogin"><a href="login.php">'.$lang_common['Login'].'</a>';
@@ -471,11 +505,6 @@ function generate_navlinks()
                 $links[] = '<li id="navsearch"><a href="search.php">'.$lang_common['Search'].'</a>';
             }
             $links[] = '<li id="navprofile"><a href="profile.php?id='.$pun_user['id'].'">'.$lang_common['Profile'].'</a>';
-
-            if ($pun_config['uploads_conf'][$pun_user['group_id']]) {
-                $links[] = '<li id="navuploads"><a href="uploads.php">'.$lang_common['Uploader'].'</a>';
-            }
-
             $links[] = '<li id="navfilemap"><a href="filemap.php">'.$lang_common['Attachments'].'</a>';
             $links[] = '<li id="navwap"><a href="wap/">'.$lang_common['WAP'].'</a>';
             $links[] = '<li id="navlogout"><a href="login.php?action=out&amp;id='.$pun_user['id'].'&amp;csrf_token='.\sha1($pun_user['id'].\sha1(\get_remote_address())).'">'.$lang_common['Logout'].'</a>';
@@ -483,7 +512,6 @@ function generate_navlinks()
             $links[] = '<li id="navsearch"><a href="search.php">'.$lang_common['Search'].'</a>';
             $links[] = '<li id="navprofile"><a href="profile.php?id='.$pun_user['id'].'">'.$lang_common['Profile'].'</a>';
             $links[] = '<li id="navadmin"><a href="admin_index.php">'.$lang_common['Admin'].'</a>';
-            $links[] = '<li id="navuploads"><a href="uploads.php">'.$lang_common['Uploader'].'</a>';
             $links[] = '<li id="navfilemap"><a href="filemap.php">'.$lang_common['Attachments'].'</a>';
             $links[] = '<li id="navwap"><a href="wap/">'.$lang_common['WAP'].'</a>';
             $links[] = '<li id="navlogout"><a href="login.php?action=out&amp;id='.$pun_user['id'].'&amp;csrf_token='.\sha1($pun_user['id'].\sha1(\get_remote_address())).'">'.$lang_common['Logout'].'</a>';
@@ -573,10 +601,6 @@ function generate_wap_navlinks()
             $links['search.php'] = $lang_common['Search'];
         }
 
-        if ($pun_config['uploads_conf'][$pun_user['group_id']]) {
-            $links['uploads.php'] = $lang_common['Uploader'];
-        }
-
         $info = $lang_common['Not logged in'];
     } else {
         if ($pun_user['g_id'] > PUN_MOD) {
@@ -584,14 +608,9 @@ function generate_wap_navlinks()
                 $links['search.php'] = $lang_common['Search'];
             }
 
-            if ($pun_config['uploads_conf'][$pun_user['group_id']]) {
-                $links['uploads.php'] = $lang_common['Uploader'];
-            }
-
             $links['filemap.php'] = $lang_common['Attachments'];
         } else {
             $links['search.php'] = $lang_common['Search'];
-            $links['uploads.php'] = $lang_common['Uploader'];
             $links['filemap.php'] = $lang_common['Attachments'];
         }
         // PMS MOD END

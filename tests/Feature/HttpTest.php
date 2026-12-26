@@ -38,8 +38,6 @@ final class HttpTest extends TestCase
             '/wap/search.php',
             '/userlist.php',
             '/wap/userlist.php',
-            '/uploads.php',
-            '/wap/uploads.php',
             '/filemap.php',
             '/wap/filemap.php',
             '/misc.php?action=rules',
@@ -121,6 +119,8 @@ final class HttpTest extends TestCase
             '/app/bootstrap.php',
             '/bin/install.php',
             '/bin/update.php',
+            '/uploads.php',
+            '/wap/uploads.php',
             '/nonexistent',
             '/wan',
         ];
@@ -193,34 +193,6 @@ final class HttpTest extends TestCase
         }
     }
 
-    public function testGuestUploadValidationReturnsMessagePage(): void
-    {
-        foreach (['/uploads.php', '/wap/uploads.php'] as $path) {
-            $response = HttpClient::postMultipart($this->baseUrl.$path, [
-                'act' => 'Upload',
-                'descr' => 'test',
-                'file' => new \CURLStringFile('test', 'test.txt', 'text/plain'),
-            ]);
-            self::assertNotNull($response, 'No response for '.$path);
-            self::assertSame(200, $response->status, 'Unexpected status for '.$path);
-            self::assertStringNotContainsString('Fatal error', $response->body);
-            self::assertStringNotContainsString('An error was encountered', $response->body);
-        }
-    }
-
-    public function testUploadPagesAcceptFilterQueryParameters(): void
-    {
-        foreach ([
-            '/uploads.php?nump=30&filter_file=test&filter_user=admin&filter_desc=x&sort=1&u=0&page=1',
-            '/wap/uploads.php?nump=30&filter_file=test&sort=1&u=0&page=1',
-        ] as $path) {
-            $response = HttpClient::request($this->baseUrl.$path);
-            self::assertNotNull($response, 'No response for '.$path);
-            self::assertSame(200, $response->status, 'Unexpected status for '.$path);
-            self::assertStringNotContainsString('Fatal error', $response->body);
-        }
-    }
-
     public function testWapPagesUsePublicAssetUrlsAndDoNotLeakFilesystemPaths(): void
     {
         $response = HttpClient::request($this->baseUrl.'/wap/');
@@ -236,19 +208,6 @@ final class HttpTest extends TestCase
         self::assertStringContainsString('/style/VbStyle-Black.css', $response->body);
         self::assertStringNotContainsString(PUN_PROJECT_ROOT, $response->body);
         self::assertStringNotContainsString(PUN_ROOT, $response->body);
-    }
-
-    public function testUploadPagesUseCanonicalCurrentPath(): void
-    {
-        $response = HttpClient::request($this->baseUrl.'/uploads.php');
-        self::assertNotNull($response);
-        self::assertSame(200, $response->status);
-        self::assertStringContainsString('href="/uploads.php"', $response->body);
-
-        $response = HttpClient::request($this->baseUrl.'/wap/uploads.php');
-        self::assertNotNull($response);
-        self::assertSame(200, $response->status);
-        self::assertStringContainsString('href="/wap/uploads.php"', $response->body);
     }
 
     public function testWapRedirects(): void

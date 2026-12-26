@@ -798,8 +798,8 @@ if ('change_pass' == $action) {
 
             // Make sure we got a valid language string
             if (isset($form['language'])) {
-                $form['language'] = \preg_replace('#[\.\\\/]#', '', $form['language']);
-                if (!\file_exists(PUN_ROOT.'lang/'.$form['language'].'/common.php')) {
+                $form['language'] = \is_scalar($form['language']) ? \pun_valid_language((string) $form['language']) : null;
+                if (null === $form['language']) {
                     \message($lang_common['Bad request']);
                 }
             }

@@ -100,15 +100,6 @@ while ($item = $db->fetch_row($result)) {
     $pun_config[$item[0]] = $item[1];
 }
 
-$pun_config['uploads_conf'] = [];
-$result = $db->query('SELECT `g_id`, `p_view` FROM `'.$db->prefix.'uploads_conf`');
-if (!$result) {
-    \error('Unable to fetch upload config', __FILE__, __LINE__, $db->error());
-}
-while ($q = $db->fetch_assoc($result)) {
-    $pun_config['uploads_conf'][$q['g_id']] = $q['p_view'];
-}
-
 // Enable output buffering
 if (!\defined('PUN_DISABLE_BUFFERING')) {
     @\ob_start();
@@ -119,6 +110,7 @@ $pun_user = [];
 \check_cookie($pun_user);
 
 // Attempt to load the common language file
+$pun_user['language'] = \pun_safe_language((string) ($pun_user['language'] ?? ''));
 @include PUN_ROOT.'lang/'.$pun_user['language'].'/common.php';
 if (!isset($lang_common)) {
     exit('There is no valid language pack "'.\pun_htmlspecialchars($pun_user['language']).'" installed. Please reinstall a language of that name.');

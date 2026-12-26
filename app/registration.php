@@ -168,12 +168,12 @@ if (isset($_GET['cancel'])) {
 
     // Make sure we got a valid language string
     if (isset($_POST['language'])) {
-        $language = \preg_replace('#[\.\\\/]#', '', $_POST['language']);
-        if (!\file_exists(PUN_ROOT.'lang/'.$language.'/common.php')) {
+        $language = \is_scalar($_POST['language']) ? \pun_valid_language((string) $_POST['language']) : null;
+        if (null === $language) {
             \message($lang_common['Bad request']);
         }
     } else {
-        $language = $pun_config['o_default_lang'];
+        $language = \pun_safe_language((string) $pun_config['o_default_lang']);
     }
 
     $timezone = \round($_POST['timezone'], 1);

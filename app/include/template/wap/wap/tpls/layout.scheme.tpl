@@ -15,7 +15,7 @@
 
 {if in_array($basename, array(
     'profile.php', 'search.php',       'userlist.php',
-    'uploads.php', 'message_list.php', 'message_send.php',
+    'message_list.php', 'message_send.php',
     'help.php',    'misc.php',         'filemap.php',
     'karma.php',   'index.php'
 ))}

@@ -368,51 +368,6 @@ KEY `topics_moved_to_idx` (`moved_to`),
 KEY `last_post_id_idx` (`last_post_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;") || $fail();
 
-$db->query("CREATE TABLE IF NOT EXISTS `uploaded` (
-`id` int(11) NOT NULL auto_increment,
-`file` text NOT NULL,
-`user` text NOT NULL,
-`user_stat` text NOT NULL,
-`data` int(11) NOT NULL default '0',
-`uid` int(11) NOT NULL default '0',
-`size` int(11) NOT NULL default '0',
-`downs` int(11) NOT NULL default '0',
-`descr` text NOT NULL,
-PRIMARY KEY  (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=1 ;") || $fail();
-
-$db->query("CREATE TABLE IF NOT EXISTS `uploads_conf` (
-`g_id` smallint(6) NOT NULL default '0',
-`u_fsize` int(10) unsigned NOT NULL default '0',
-`p_view` tinyint(4) NOT NULL default '0',
-`p_globalview` tinyint(4) NOT NULL default '0',
-`p_upload` tinyint(4) NOT NULL default '0',
-`p_delete` tinyint(4) NOT NULL default '0',
-`p_globaldelete` tinyint(4) NOT NULL default '0',
-`p_setop` tinyint(4) NOT NULL default '0'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;") || $fail();
-
-$db->query('INSERT INTO `uploads_conf` (`g_id`, `u_fsize`, `p_view`, `p_globalview`, `p_upload`, `p_delete`, `p_globaldelete`, `p_setop`) VALUES
-(0, 0, 0, 0, 0, 0, 0, 0),
-(1, 99999, 1, 1, 1, 1, 1, 1),
-(2, 10000, 1, 1, 1, 0, 0, 0),
-(3, 0, 1, 0, 0, 0, 0, 0),
-(4, 5000, 1, 1, 1, 0, 0, 0),
-(5, 0, 0, 0, 0, 0, 0, 0);') || $fail();
-
-$db->query('CREATE TABLE IF NOT EXISTS `uploads_types` (
-`id` int(11) NOT NULL auto_increment,
-`type` text NOT NULL,
-`exts` text NOT NULL,
-PRIMARY KEY  (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 AUTO_INCREMENT=5 ;') || $fail();
-
-$db->query("INSERT INTO `uploads_types` (`id`, `type`, `exts`) VALUES
-(1, 'Pictures', '.gif .png .jpg .jpeg .jpe'),
-(2, 'Documents', '.txt .rtf .pdf .doc .docx .xls .xlsx .exe .msi'),
-(3, 'Archives', '.zip .rar .gz .tgz .bz .bz2 .7z .jar .apk'),
-(4, 'Media', '.3gp .avi .mpg .wmv .flv .mp3 .wav .wma');") || $fail();
-
 $db->query("CREATE TABLE IF NOT EXISTS `users` (
 `id` int(10) unsigned NOT NULL auto_increment,
 `group_id` int(10) unsigned NOT NULL default '4',
@@ -514,7 +469,6 @@ $db->query("CREATE TABLE IF NOT EXISTS `karma` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;") || $fail();
 
 @\chmod(PUN_ROOT.'uploads/', 0o777);
-@\chmod(PUN_ROOT.'uploaded/', 0o777);
 @\chmod(PUN_PUBLIC_ROOT.'img/avatars/', 0o777);
 @\chmod(PUN_PUBLIC_ROOT.'img/thumb/', 0o777);
 

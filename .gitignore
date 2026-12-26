@@ -12,9 +12,7 @@ composer.phar
 vendor/
 
 app/uploads/*
-app/uploaded/*
 !app/uploads/.gitkeep
-!app/uploaded/.gitkeep
 
 public/img/avatars/*
 !public/img/avatars/.gitkeep

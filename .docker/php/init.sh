@@ -4,7 +4,6 @@ set -eu
 mkdir -p \
     vendor \
     app/uploads \
-    app/uploaded \
     public/img/avatars \
     public/img/thumb \
     app/include/template/wap/new_line/cache \
@@ -17,7 +16,6 @@ mkdir -p \
 chown -R www-data:www-data \
     vendor \
     app/uploads \
-    app/uploaded \
     public/img/avatars \
     public/img/thumb \
     app/include/template/wap/new_line/cache \

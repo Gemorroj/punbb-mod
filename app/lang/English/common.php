@@ -101,7 +101,6 @@ $lang_common = [
 
     // Stuff for the navigator (top of every page)
     'WAP' => 'Veris mobile',
-    'Uploader' => 'Uploader',
     'Index' => 'Index',
     'User list' => 'User list',
     'Rules' => 'Rules',
