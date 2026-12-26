@@ -26,6 +26,22 @@ if (@$_POST['form_sent']) {
         }, $_POST['form'])
         : [];
 
+    require PUN_ROOT.'include/email.php';
+
+    if (isset($_POST['test_smtp'])) {
+        $smtp_host = (string) ($form['smtp_host'] ?? '');
+        if ('' === $smtp_host) {
+            \message($lang_admin['options_smtp_test_empty_host']);
+        }
+
+        $smtp_result = \smtp_check($smtp_host, (string) ($form['smtp_user'] ?? ''), (string) ($form['smtp_pass'] ?? ''));
+        if ($smtp_result['success']) {
+            \message($lang_admin['options_smtp_test_success']);
+        }
+
+        \message($lang_admin['options_smtp_test_failed'].' '.$smtp_result['error']);
+    }
+
     if (!$form['board_title']) {
         \message($lang_admin['options_fail_board_title']);
     }
@@ -35,8 +51,6 @@ if (@$_POST['form_sent']) {
     if (null === \pun_valid_language($form['default_lang'])) {
         \message($lang_common['Bad request']);
     }
-
-    require PUN_ROOT.'include/email.php';
 
     $form['admin_email'] = \strtolower($form['admin_email']);
     if (!\is_valid_email($form['admin_email'])) {
@@ -921,6 +935,14 @@ echo '/> <strong>Нет</strong>
                                value="<?php echo \pun_htmlspecialchars($pun_config['o_smtp_pass']); ?>"/>
                         <span>Пароль для SMTP сервера. Введите пароль только если SMTP сервер требует его (большинство серверов <strong>не
                             требуют</strong> аутентификации).</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Проверка SMTP</th>
+                    <td>
+                        <input type="submit" name="test_smtp"
+                               value="<?php echo \pun_htmlspecialchars($lang_admin['options_smtp_test']); ?>"/>
+                        <span>Проверяет подключение и авторизацию с введёнными данными. Настройки при этом не сохраняются.</span>
                     </td>
                 </tr>
             </table>

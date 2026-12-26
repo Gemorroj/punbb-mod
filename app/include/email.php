@@ -134,6 +134,112 @@ function server_parse($socket, $expected_response): void
 }
 
 /**
+ * Parse SMTP address setting into connection target and port.
+ *
+ * @param string $address
+ *
+ * @return array{0: string, 1: int}
+ */
+function smtp_parse_address($address): array
+{
+    $smtp = \parse_url((string) $address);
+    if (!\is_array($smtp)) {
+        return ['', 25];
+    }
+
+    $scheme = (string) ($smtp['scheme'] ?? '');
+    $host = (string) ($smtp['host'] ?? '');
+    if ('' === $host && '' === $scheme) {
+        $host = (string) ($smtp['path'] ?? '');
+    }
+
+    return [('' !== $scheme ? $scheme.'://' : '').$host, (int) ($smtp['port'] ?? 25)];
+}
+
+/**
+ * @param resource $socket
+ */
+function smtp_expect($socket, string $expected_code, string $command = ''): string
+{
+    if ('' !== $command && false === \fwrite($socket, $command."\r\n")) {
+        throw new RuntimeException('Could not send data to SMTP server.');
+    }
+
+    $response = '';
+    do {
+        $line = \fgets($socket, 512);
+        $meta = \stream_get_meta_data($socket);
+        if (false === $line || !empty($meta['timed_out']) || \strlen($line) < 4) {
+            throw new RuntimeException('Could not get SMTP server response.');
+        }
+        $response .= $line;
+    } while (' ' !== $line[3]);
+
+    $response = \trim($response);
+    if (!\str_starts_with($response, $expected_code)) {
+        throw new RuntimeException('SMTP server returned unexpected response: "'.$response.'"');
+    }
+
+    return $response;
+}
+
+/**
+ * Verify SMTP connection and authentication.
+ *
+ * @param string $host
+ * @param string $user
+ * @param string $pass
+ *
+ * @return array{success: bool, error: string}
+ */
+function smtp_check($host, $user, $pass): array
+{
+    $host = \trim((string) $host);
+    if ('' === $host) {
+        return ['success' => false, 'error' => 'SMTP host is empty.'];
+    }
+
+    [$smtp_host, $smtp_port] = \smtp_parse_address($host);
+    if ('' === $smtp_host || \str_ends_with($smtp_host, '://') || $smtp_port < 1 || $smtp_port > 65535) {
+        return ['success' => false, 'error' => 'Invalid SMTP host or port "'.$host.'".'];
+    }
+
+    $user = (string) $user;
+    $pass = (string) $pass;
+    if (('' === $user) !== ('' === $pass)) {
+        return ['success' => false, 'error' => 'Both SMTP username and password must be specified.'];
+    }
+
+    $errno = 0;
+    $errstr = '';
+    $socket = @\fsockopen($smtp_host, $smtp_port, $errno, $errstr, 10);
+    if (false === $socket) {
+        return ['success' => false, 'error' => 'Could not connect to smtp host "'.$host.'" ('.$errno.') ('.$errstr.')'];
+    }
+    \stream_set_timeout($socket, 10);
+
+    try {
+        \smtp_expect($socket, '220');
+        if ('' === $user) {
+            \smtp_expect($socket, '250', 'HELO '.$smtp_host);
+        } else {
+            $server_name = (string) ($_SERVER['SERVER_NAME'] ?? '');
+            \smtp_expect($socket, '250', 'EHLO '.('' !== $server_name ? $server_name : 'localhost'));
+            \smtp_expect($socket, '334', 'AUTH LOGIN');
+            \smtp_expect($socket, '334', \base64_encode($user));
+            \smtp_expect($socket, '235', \base64_encode($pass));
+        }
+        @\fwrite($socket, 'QUIT'."\r\n");
+    } catch (RuntimeException $e) {
+        return ['success' => false, 'error' => $e->getMessage()];
+    } finally {
+        \fclose($socket);
+    }
+
+    return ['success' => true, 'error' => ''];
+}
+
+/**
  * This function was originally a part of the phpBB Group forum software phpBB2 (http://www.phpbb.com).
  * They deserve all the credit for writing it. I made small modifications for it to suit PunBB and it's coding standards.
  *
@@ -150,27 +256,7 @@ function smtp_mail($to, $subject, $message, $headers = '')
 
     $recipients = \explode(',', $to);
 
-    $smtp_host = '';
-    $smtp_port = 25;
-    // tests: https://3v4l.org/lp3EZ
-    // ssl://mail.yandex.ru
-    // ssl://mail.yandex.ru:25
-    // mail.yandex.ru
-    // mail.yandex.ru:25
-    $smtp = \parse_url($pun_config['o_smtp_host']);
-    if ($smtp['scheme']) {
-        $smtp_host .= $smtp['scheme'].'://';
-    }
-    if ($smtp['host']) {
-        $smtp_host .= $smtp['host'];
-    }
-    if (!$smtp_host && $smtp['path']) {
-        $smtp_host = $smtp['path'];
-    }
-
-    if ($smtp['port']) {
-        $smtp_port = $smtp['port'];
-    }
+    [$smtp_host, $smtp_port] = \smtp_parse_address($pun_config['o_smtp_host']);
 
     if (!($socket = \fsockopen($smtp_host, $smtp_port, $errno, $errstr, 15))) {
         \error('Could not connect to smtp host "'.$pun_config['o_smtp_host'].'" ('.$errno.') ('.$errstr.')', __FILE__, __LINE__);
