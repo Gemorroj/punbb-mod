@@ -77,8 +77,6 @@ if (isset($_GET['cancel'])) {
     $email1 = \strtolower(\trim($_POST['req_email1']));
 
     if (1 == $pun_config['o_regs_verify']) {
-        $email2 = \strtolower(\trim($_POST['req_email2']));
-
         $password1 = \random_pass(\random_int(8, 9));
         $password2 = $password1;
     } else {
@@ -126,9 +124,6 @@ if (isset($_GET['cancel'])) {
         \message($lang_common['Invalid e-mail']);
     }
     if (1 == $pun_config['o_regs_verify']) {
-        if ($email1 !== $email2) {
-            \message($lang_registration['E-mail not match']);
-        }
         if (!\is_email_not_spammer($email1)) {
             \message($lang_registration['E-mail is spammer']);
         }
@@ -268,17 +263,12 @@ if (isset($_GET['cancel'])) {
 $page_title = \pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_registration['Register'];
 
 // Image Verification mod BEGIN
-//
-// Original code:
-// $required_fields = array('req_username' => $lang_common['Username'], 'req_password1' => $lang_common['Password'], 'req_password2' => $lang_prof_reg['Confirm pass'], 'req_email1' => $lang_common['E-mail'], 'req_email2' => $lang_common['E-mail'].' 2');
-
 $required_fields = [
     'req_image_' => $lang_registration['Image text'],
     'req_username' => $lang_common['Username'],
     'req_password1' => $lang_common['Password'],
     'req_password2' => $lang_prof_reg['Confirm pass'],
     'req_email1' => $lang_common['E-mail'],
-    'req_email2' => $lang_common['E-mail'].' 2',
 ];
 
 // Image Verification mod end
@@ -335,19 +325,12 @@ if (1 == $pun_config['o_regs_verify_image']) {
 // IMAGE VERIFICATION MOD END
 
 echo '<fieldset><legend>';
-if (1 == $pun_config['o_regs_verify']) {
-    echo $lang_prof_reg['E-mail legend 2'];
-} else {
-    echo $lang_prof_reg['E-mail legend'];
-}
+echo $lang_prof_reg['E-mail legend'];
 echo '</legend><div class="infldset">';
 if (1 == $pun_config['o_regs_verify']) {
     echo '<p>'.$lang_registration['E-mail info'].'</p>';
 }
 echo '<label><strong>'.$lang_common['E-mail'].'</strong><br /><input type="email" name="req_email1" size="50" maxlength="50" /><br /></label>';
-if (1 == $pun_config['o_regs_verify']) {
-    echo '<label><strong>'.$lang_registration['Confirm e-mail'].'</strong><br /><input type="email" name="req_email2" size="50" maxlength="50" /><br /></label>';
-}
 echo '</div></fieldset></div>
 <div class="inform"><fieldset><legend>'.$lang_prof_reg['Localisation legend'].'</legend>
 <div class="infldset">

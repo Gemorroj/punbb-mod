@@ -15,7 +15,6 @@ $lang_registration = [
     'Username censor' => 'The username you entered contains one or more censored words. Please choose a different username.',
     'Username dupe 1' => 'Someone is already registered with the username',
     'Username dupe 2' => 'The username you entered is too similar. The username must differ from that by at least one alphanumerical character (a-z or 0-9). Please choose a different username.',
-    'E-mail not match' => 'E-mail addresses do not match. Please go back and correct.',
     'E-mail is spammer' => 'E-mail address is seen to spam.',
     'IP is spammer' => 'IP address is seen to spam.',
 
@@ -38,7 +37,6 @@ $lang_registration = [
     'Pass legend 2' => 'Please read the instructions below',
     'Pass info' => 'Passwords can be between 4 and 16 characters long. Passwords are case sensitive.',
     'E-mail info' => 'You must enter a valid e-mail address as your randomly generated password will be sent to that address.',
-    'Confirm e-mail' => 'Confirm e-mail address',
 
     'Timeout' => 'From this IP registered recently, make an attempt be registered hardly later',
 ];

@@ -16,6 +16,8 @@ final class CaptchaTest extends TestCase
      */
     private array $globalBackup = [];
 
+    private ?string $remoteAddrBackup = null;
+
     protected function setUp(): void
     {
         if (!\defined('PUN')) {
@@ -25,6 +27,8 @@ final class CaptchaTest extends TestCase
 
         $this->cookieBackup = $_COOKIE;
         $_COOKIE = [];
+        $this->remoteAddrBackup = $_SERVER['REMOTE_ADDR'] ?? null;
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.10';
 
         foreach (['cookie_name', 'cookie_path', 'cookie_domain', 'cookie_secure', 'cookie_seed'] as $name) {
             $this->globalBackup[$name] = [
@@ -42,6 +46,11 @@ final class CaptchaTest extends TestCase
     protected function tearDown(): void
     {
         $_COOKIE = $this->cookieBackup;
+        if (null === $this->remoteAddrBackup) {
+            unset($_SERVER['REMOTE_ADDR']);
+        } else {
+            $_SERVER['REMOTE_ADDR'] = $this->remoteAddrBackup;
+        }
         foreach ($this->globalBackup as $name => $state) {
             if ($state['exists']) {
                 $GLOBALS[$name] = $state['value'];
@@ -113,6 +122,15 @@ final class CaptchaTest extends TestCase
     public function testExpiredCaptchaCookieIsRejected(): void
     {
         $this->setCaptcha('abcde', -1);
+
+        self::assertNull(\pun_captcha_get());
+        self::assertFalse($this->verifyCaptcha('abcde'));
+    }
+
+    public function testCaptchaCookieIsBoundToClientIp(): void
+    {
+        $this->setCaptcha('abcde');
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.11';
 
         self::assertNull(\pun_captcha_get());
         self::assertFalse($this->verifyCaptcha('abcde'));

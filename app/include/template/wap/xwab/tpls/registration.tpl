@@ -9,11 +9,9 @@
 {assign var='Image_verification' value='Image verification'}
 {assign var='Image_text' value='Image text'}
 {assign var='Image_info' value='Image info'}
-{assign var='Email_legend_2' value='E-mail legend 2'}
 {assign var='Email_legend' value='E-mail legend'}
 {assign var='Email_info' value='E-mail info'}
 {assign var='Email' value='E-mail'}
-{assign var='Confirm_email' value='Confirm e-mail'}
 {assign var='Localisation_legend' value='Localisation legend'}
 {assign var='Timezone_info' value='Timezone info'}
 {assign var='Language_info' value='Language info'}
@@ -64,23 +62,12 @@
 {/if}
 
     <div class="input">
-        <strong>
-        {if $pun_config.o_regs_verify == 1}
-            {$lang_prof_reg.$Email_legend_2}
-        {else}
-            {$lang_prof_reg.$Email_legend}
-        {/if}
-        </strong><br/>
+        <strong>{$lang_prof_reg.$Email_legend}</strong><br/>
     {if $pun_config.o_regs_verify == 1}
         {$lang_registration.$Email_info}<br/>
     {/if}
         <strong>{$lang_common.$Email}</strong><br/>
         <input type="email" name="req_email1" maxlength="50"/><br/>
-
-    {if $pun_config.o_regs_verify == 1}
-        <strong>{$lang_registration.$Confirm_email}</strong><br/>
-        <input type="email" name="req_email2" maxlength="50"/>
-    {/if}
     </div>
     <div class="input2">
         <strong>{$lang_prof_reg.$Localisation_legend}</strong><br/>

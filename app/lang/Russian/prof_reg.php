@@ -3,7 +3,6 @@
 // Language definitions used in both profile.php and registration.php
 $lang_prof_reg = [
     'E-mail legend' => 'Введите правильный e-mail адрес',
-    'E-mail legend 2' => 'Введите и подтвердите правильный e-mail адрес',
     'Localisation legend' => 'Выберите свои региональные настройки',
     'Timezone' => 'Часовой пояс',
     'Timezone info' => 'Для того, чтобы время отображалось правильно, вы должны выбрать часовой пояс для местности, откуда вы посещаете форум.',

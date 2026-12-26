@@ -65,8 +65,6 @@ if (@$_GET['cancel']) {
     $email1 = \strtolower(\trim($_POST['req_email1']));
 
     if (1 == $pun_config['o_regs_verify']) {
-        $email2 = \strtolower(\trim($_POST['req_email2']));
-
         $password1 = \random_pass(\random_int(8, 9));
         $password2 = $password1;
     } else {
@@ -114,10 +112,6 @@ if (@$_GET['cancel']) {
         \wap_message($lang_common['Invalid e-mail']);
     }
     if (1 == $pun_config['o_regs_verify']) {
-        if ($email1 !== $email2) {
-            \wap_message($lang_registration['E-mail not match']);
-        }
-
         if (!\is_email_not_spammer($email1)) {
             \wap_message($lang_registration['E-mail is spammer']);
         }

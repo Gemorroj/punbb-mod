@@ -299,14 +299,19 @@ function pun_captcha_cookie_name(): string
     return ($cookie_name ?: 'punbb_cookie').'_captcha';
 }
 
-function pun_captcha_set(string $code, int $ttl = 600): void
+function pun_captcha_client_hash(): string
+{
+    return \hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+}
+
+function pun_captcha_set(string $code, int $ttl = 300): void
 {
     global $cookie_path, $cookie_domain, $cookie_secure, $cookie_seed;
 
     $iv = \random_bytes(12);
     $tag = '';
     $ciphertext = \openssl_encrypt(
-        (\time() + $ttl).'|'.$code,
+        (\time() + $ttl).'|'.\pun_captcha_client_hash().'|'.$code,
         'aes-256-gcm',
         \hash('sha256', (string) $cookie_seed, true),
         \OPENSSL_RAW_DATA,
@@ -361,12 +366,12 @@ function pun_captcha_get(): ?string
         return null;
     }
 
-    $parts = \explode('|', $plaintext, 2);
-    if (2 !== \count($parts) || (int) $parts[0] < \time()) {
+    $parts = \explode('|', $plaintext, 3);
+    if (3 !== \count($parts) || (int) $parts[0] < \time() || !\hash_equals($parts[1], \pun_captcha_client_hash())) {
         return null;
     }
 
-    return $parts[1];
+    return $parts[2];
 }
 
 function pun_captcha_clear(): void
