@@ -20,8 +20,8 @@ AddDefaultCharset UTF-8
 
     php_value default_charset UTF-8
 
-    php_value upload_max_filesize 150M
-    php_value post_max_size 150M
+    php_value upload_max_filesize 50M
+    php_value post_max_size 60M
 
     php_value mbstring.encoding_translation 0
 </IfModule>

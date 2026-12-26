@@ -11,7 +11,7 @@
 	encode zstd gzip
 
 	request_body {
-		max_size 150MiB
+		max_size 60MiB
 	}
 
 	log {

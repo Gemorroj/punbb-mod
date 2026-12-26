@@ -191,10 +191,9 @@ mysql -u root -p
 ```
 
 ```sql
-CREATE DATABASE IF NOT EXISTS forum
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'forum'@'127.0.0.1' IDENTIFIED BY 'password';
-GRANT ALL ON forum.* TO 'forum'@'127.0.0.1';
+CREATE DATABASE IF NOT EXISTS forum CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'forum'@'localhost' IDENTIFIED BY 'password';
+GRANT ALL ON forum.* TO 'forum'@'localhost';
 QUIT;
 ```
 
@@ -202,7 +201,7 @@ QUIT;
 
 ```bash
 sudo -u www-data env \
-  FORUM_DB_HOST=127.0.0.1 \
+  FORUM_DB_HOST=localhost \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
   FORUM_DB_PASSWORD=password \
@@ -224,16 +223,6 @@ cat > /etc/frankenphp/Caddyfile <<'CADDY'
         max_threads 8
         max_wait_time 30s
     }
-
-    servers {
-        timeouts {
-            read_body_idle 1m
-            read_header    10s
-            write          120s
-            write_idle     1m
-            idle           5m
-        }
-    }
 }
 
 forum.wapinet.ru {
@@ -248,21 +237,29 @@ forum.wapinet.ru {
     }
 
     request_body {
-        max_size 150MiB
+        max_size 60MiB
     }
 
     log {
         format json
     }
 
-    @hidden {
-        path_regexp hidden (^|/)\.
-        not path /.well-known/*
-    }
-    respond @hidden 404
+    # только /index.php исполняется как PHP; существующие файлы отдаются как статика,
+    # остальные запросы уходят во front controller
+    route {
+        @hidden {
+            path_regexp hidden (^|/)\.
+            not path /.well-known/*
+        }
+        respond @hidden 404
 
-    php_server {
-        try_files {path} /index.php
+        @missing not file {path}
+        rewrite @missing /index.php
+
+        @frontController path /index.php /index.php/*
+        php_server @frontController
+
+        file_server
     }
 }
 
@@ -288,7 +285,7 @@ User=www-data
 Group=www-data
 WorkingDirectory=/var/www/forum
 
-Environment=FORUM_DB_HOST=127.0.0.1
+Environment=FORUM_DB_HOST=localhost
 Environment=FORUM_DB_NAME=forum
 Environment=FORUM_DB_USER=forum
 Environment=FORUM_DB_PASSWORD=password
@@ -347,7 +344,7 @@ cd /var/www/forum
 git pull
 php-zts ../composer.phar install --no-dev --optimize-autoloader
 sudo -u www-data env \
-  FORUM_DB_HOST=127.0.0.1 \
+  FORUM_DB_HOST=localhost \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
   FORUM_DB_PASSWORD=password \
