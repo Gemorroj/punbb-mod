@@ -2,7 +2,7 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
@@ -100,7 +100,7 @@ if ((($tid && ((!$cur_posting['post_replies'] && !$pun_user['g_post_replies']) |
 }
 
 // Load the post.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
 // Start with a clean slate
 $errors = [];
@@ -152,9 +152,9 @@ if (isset($_POST['form_sent'])) {
         $email = \strtolower(\trim((1 == $pun_config['p_force_guest_email']) ? $_POST['req_email'] : $_POST['email']));
 
         // Load the registration.php/profile.php language files
-        include PUN_ROOT.'lang/'.$pun_user['language'].'/prof_reg.php';
+        include \pun_lang_path('prof_reg.php');
 
-        include PUN_ROOT.'lang/'.$pun_user['language'].'/registration.php';
+        include \pun_lang_path('registration.php');
 
         // It's a guest, so we have to validate the username
         if (\mb_strlen($username) < 2) {
@@ -318,10 +318,10 @@ if (isset($_POST['form_sent'])) {
                         // Is the subscription e-mail for $cur_subscriber['language'] cached or not?
                         if (!$notification_emails[$cur_subscriber['language']]) {
                             // Load the "new reply" template
-                            $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$cur_subscriber['language'].'/mail_templates/new_reply.tpl'));
+                            $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/new_reply.tpl', $cur_subscriber['language'])));
 
                             // Load the "new reply full" template (with post included)
-                            $mail_tpl_full = \trim(\file_get_contents(PUN_ROOT.'lang/'.$cur_subscriber['language'].'/mail_templates/new_reply_full.tpl'));
+                            $mail_tpl_full = \trim(\file_get_contents(\pun_lang_path('mail_templates/new_reply_full.tpl', $cur_subscriber['language'])));
 
                             // The first row contains the subject (it also starts with "Subject:")
                             $first_crlf = \strpos($mail_tpl, "\n");
@@ -616,7 +616,7 @@ if (2 == $pun_user['g_post_replies']) {
 <?php
 $num_to_upload = \min($file_limit, 20);
 if ($can_upload && $num_to_upload > 0) {
-    include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+    include \pun_lang_path('fileup.php');
     echo '<br class="clearb" /><fieldset><legend>'.$lang_fu['Attachments'].'</legend>';
 
     include PUN_ROOT.'include/attach/post_input.php';

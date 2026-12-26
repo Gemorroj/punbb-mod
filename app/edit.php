@@ -2,7 +2,7 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
@@ -82,7 +82,7 @@ if ((!$pun_user['g_edit_posts'] || $cur_post['poster_id'] != $pun_user['id'] || 
 }
 
 // Load the post.php/edit.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
 // Start with a clean slate
 $errors = [];
@@ -257,7 +257,7 @@ require PUN_ROOT.'include/attach/post_buttons.php';
 $num_to_upload = $file_limit /* + $uploaded_to_post */;
 $num_to_upload = \min($num_to_upload, 20);
 if ($uploaded_to_post || ($can_upload && $num_to_upload > 0)) {
-    include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+    include \pun_lang_path('fileup.php');
     echo '<br class="clearb" /><fieldset><legend>'.$lang_fu['Attachments'].'</legend>';
 
     include PUN_ROOT.'include/attach/view_attachments.php';

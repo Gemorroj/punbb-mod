@@ -1,7 +1,7 @@
 <?php
 
 if (!$pun_user['is_guest'] && 1 == $pun_user['g_pm'] && $pun_config['o_pms_enabled'] && 1 == $pun_user['messages_enable']) {
-    include PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+    include \pun_lang_path('pms.php');
 
     // Check for new messages
     $result_messages = $db->query('SELECT COUNT(1) FROM '.$db->prefix.'messages WHERE showed=0 AND owner='.$pun_user['id']);

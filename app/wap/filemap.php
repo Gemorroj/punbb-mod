@@ -2,7 +2,7 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
@@ -16,7 +16,7 @@ $page_title = $pun_config['o_board_title'].' / '.$lang_common['Attachments'];
 
 require_once PUN_ROOT.'wap/header.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 $user_id = isset($_GET['user_id']) ? (int) $_GET['user_id'] : null;
 

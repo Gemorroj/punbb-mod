@@ -27,7 +27,7 @@ if (isset($_GET['id'])) {
 }
 
 // Load the message.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require \pun_lang_path('pms.php');
 
 echo '<!DOCTYPE html>
 <html>

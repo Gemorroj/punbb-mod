@@ -323,15 +323,7 @@ echo '<div class="blockform">
 <td>
 <select name="form[default_lang]">';
 
-$languages = [];
-$d = \dir(PUN_ROOT.'lang');
-while (false !== ($entry = $d->read())) {
-    if ('.' != $entry[0] && \is_dir(PUN_ROOT.'lang/'.$entry) && \file_exists(PUN_ROOT.'lang/'.$entry.'/common.php')) {
-        $languages[] = $entry;
-    }
-}
-$d->close();
-
+$languages = \pun_languages();
 @\natsort($languages);
 
 foreach ($languages as $temp) {

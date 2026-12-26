@@ -7,7 +7,7 @@ if (isset($_GET['action'])) {
 require PUN_ROOT.'include/common.php';
 
 // Load the misc.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require \pun_lang_path('misc.php');
 
 // REAL MARK TOPIC AS READ MOD BEGIN
 $mark_forum_id = isset($_GET['fid']) ? (int) $_GET['fid'] : 0;
@@ -18,7 +18,7 @@ $action = $_GET['action'] ?? null;
 
 if ('rules' === $action) {
     // Load the registration.php language file
-    include PUN_ROOT.'lang/'.$pun_user['language'].'/registration.php';
+    include \pun_lang_path('registration.php');
 
     $page_title = \pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_registration['Forum rules'];
 
@@ -105,7 +105,7 @@ if ('rules' === $action) {
         }
 
         // Load the "form e-mail" template
-        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/form_email.tpl'));
+        $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/form_email.tpl')));
 
         // The first row contains the subject
         $first_crlf = \strpos($mail_tpl, "\n");

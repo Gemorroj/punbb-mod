@@ -8,10 +8,10 @@ if (!$pun_user['g_read_board']) {
 }
 
 // Load the userlist.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/userlist.php';
+require_once \pun_lang_path('userlist.php');
 
 // Load the search.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/search.php';
+require_once \pun_lang_path('search.php');
 
 // Determine if we are allowed to view post counts
 $show_post_count = (1 == $pun_config['o_show_post_count'] || $pun_user['g_id'] < PUN_GUEST) ? true : false;

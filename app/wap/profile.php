@@ -16,10 +16,10 @@ if (!$pun_user['g_read_board'] && ('change_pass' != $action || !isset($_GET['key
 }
 
 // Load the profile.php/registration.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/prof_reg.php';
+require \pun_lang_path('prof_reg.php');
 
 // Load the profile.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/profile.php';
+require \pun_lang_path('profile.php');
 
 // Общий заголовок
 $page_title = $pun_config['o_board_title'].' / '.$lang_common['Profile'];
@@ -222,7 +222,7 @@ if ('change_email' == $action) {
             || \error('Unable to update activation data', __FILE__, __LINE__, $db->error());
 
         // Load the "activate e-mail" template
-        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/activate_email.tpl'));
+        $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/activate_email.tpl')));
 
         // The first row contains the subject
         $first_crlf = \strpos($mail_tpl, "\n");
@@ -1076,17 +1076,10 @@ if ($preview || ($pun_user['id'] != $id && ($pun_user['g_id'] > PUN_MOD || (PUN_
 }
 // profile general
 
-include_once PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+include_once \pun_lang_path('pms.php');
 
 if ('essentials' === $section) {
-    $languages = [];
-    $d = \opendir(PUN_ROOT.'lang');
-    while (false !== ($entry = \readdir($d))) {
-        if ('.' !== $entry[0] && \is_dir(PUN_ROOT.'lang/'.$entry) && \file_exists(PUN_ROOT.'lang/'.$entry.'/common.php')) {
-            $languages[] = $entry;
-        }
-    }
-    \closedir($d);
+    $languages = \pun_languages();
 
     // Only display the language selection box if there's more than one language available
     if (\count($languages) > 1) {

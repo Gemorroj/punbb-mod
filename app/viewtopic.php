@@ -3,11 +3,11 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
 if (!$pun_user['g_read_board']) {
     \message($lang_common['No view']);
@@ -22,7 +22,7 @@ if ($id < 1 && $pid < 1) {
 }
 
 // Load the viewtopic.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require \pun_lang_path('topic.php');
 
 // If a post ID is specified we determine topic ID and page number so we can redirect to the correct message
 if ($pid) {
@@ -436,7 +436,7 @@ foreach ($posts as $cur_post) {
     // $save_attachments = $attachments;
     // $attachments = array_filter($attachments, 'filter_attachments_of_post');
     if (isset($attachments[$cur_post['id']])) {
-        include_once PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+        include_once \pun_lang_path('fileup.php');
         echo '<br /><fieldset><legend>'.$lang_fu['Attachments'].'</legend>';
 
         include PUN_ROOT.'include/attach/view_attachments.php';

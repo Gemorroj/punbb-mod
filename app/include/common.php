@@ -111,7 +111,7 @@ $pun_user = [];
 
 // Attempt to load the common language file
 $pun_user['language'] = \pun_safe_language((string) ($pun_user['language'] ?? ''));
-@include PUN_ROOT.'lang/'.$pun_user['language'].'/common.php';
+@include \pun_lang_path('common.php');
 if (!isset($lang_common)) {
     exit('There is no valid language pack "'.\pun_htmlspecialchars($pun_user['language']).'" installed. Please reinstall a language of that name.');
 }

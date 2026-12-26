@@ -107,7 +107,7 @@ if (isset($_POST['delete'])) {
 }
 
 // Load the delete.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/delete.php';
+require_once \pun_lang_path('delete.php');
 
 require_once PUN_ROOT.'wap/header.php';
 

@@ -8,7 +8,7 @@ if (!$pun_user['g_read_board']) {
 }
 
 // Load the index.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/index.php';
+require \pun_lang_path('index.php');
 
 $page_title = \pun_htmlspecialchars($pun_config['o_board_title']);
 \define('PUN_ALLOW_INDEX', 1);

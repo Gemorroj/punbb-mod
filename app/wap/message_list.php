@@ -12,11 +12,11 @@ if ($pun_user['is_guest']) {
 }
 
 // Load the message.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require_once \pun_lang_path('pms.php');
 
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require_once \pun_lang_path('misc.php');
 
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require_once \pun_lang_path('topic.php');
 
 require_once PUN_ROOT.'wap/header.php';
 

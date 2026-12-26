@@ -12,7 +12,7 @@ if (isset($_GET['action'])) {
 require PUN_ROOT.'include/common.php';
 
 // Load the login.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/login.php';
+require \pun_lang_path('login.php');
 
 if (isset($_POST['form_sent']) && 'in' === $_GET['action']) {
     $form_username = \trim($_POST['req_username']);
@@ -98,7 +98,7 @@ if (isset($_POST['form_sent']) && 'in' === $_GET['action']) {
 
         if ($db->num_rows($result)) {
             // Load the "activate password" template
-            $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/activate_password.tpl'));
+            $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/activate_password.tpl')));
 
             // The first row contains the subject
             $first_crlf = \strpos($mail_tpl, "\n");

@@ -161,7 +161,7 @@ function prune($forum_id, $prune_sticky, $prune_date): void
             \strip_search_index($post_ids);
 
             // Delete attachments
-            include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+            include \pun_lang_path('fileup.php');
 
             include_once PUN_ROOT.'include/attach/file_upload.php';
             \delete_post_attachments($post_ids);

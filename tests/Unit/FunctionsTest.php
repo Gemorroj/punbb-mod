@@ -40,9 +40,12 @@ final class FunctionsTest extends TestCase
 
         try {
             $pun_config = ['o_default_lang' => 'English'];
+            self::assertSame(['Russian', 'English'], \pun_languages());
+            self::assertSame('English', \pun_valid_language('English'));
+            self::assertSame('Russian', \pun_valid_language('Russian'));
             self::assertSame('English', \pun_safe_language('English'));
             self::assertSame('Russian', \pun_safe_language('Russian'));
-            self::assertSame('Russian', \pun_safe_language('../Russian'));
+            self::assertSame('English', \pun_safe_language('../Russian'));
             self::assertSame('English', \pun_safe_language('../uploaded'));
             self::assertSame('English', \pun_safe_language('nonexistent'));
             self::assertSame('English', \pun_safe_language(''));
@@ -54,6 +57,42 @@ final class FunctionsTest extends TestCase
             self::assertNull(\pun_valid_language('../uploaded'));
         } finally {
             $pun_config = $previous;
+        }
+    }
+
+    public function testPunLangPathUsesSupportedLanguageOrFallsBack(): void
+    {
+        $previousConfig = $GLOBALS['pun_config'] ?? null;
+        $previousUser = $GLOBALS['pun_user'] ?? null;
+
+        try {
+            $GLOBALS['pun_config'] = ['o_default_lang' => 'Russian'];
+            $GLOBALS['pun_user'] = ['language' => 'English'];
+
+            self::assertSame(PUN_ROOT.'lang/English/login.php', \pun_lang_path('login.php'));
+            self::assertSame(PUN_ROOT.'lang/English/mail_templates/welcome.tpl', \pun_lang_path('mail_templates/welcome.tpl'));
+            self::assertSame(PUN_ROOT.'lang/Russian/login.php', \pun_lang_path('login.php', 'Russian'));
+            self::assertSame(PUN_ROOT.'lang/Russian/login.php', \pun_lang_path('login.php', '../missing'));
+
+            foreach (['../login.php', 'mail_templates/../../x.tpl', '/etc/passwd', 'a\\b.php'] as $file) {
+                try {
+                    \pun_lang_path($file);
+                    self::fail('Expected exception for '.$file);
+                } catch (\InvalidArgumentException) {
+                    self::addToAssertionCount(1);
+                }
+            }
+        } finally {
+            if (null === $previousConfig) {
+                unset($GLOBALS['pun_config']);
+            } else {
+                $GLOBALS['pun_config'] = $previousConfig;
+            }
+            if (null === $previousUser) {
+                unset($GLOBALS['pun_user']);
+            } else {
+                $GLOBALS['pun_user'] = $previousUser;
+            }
         }
     }
 

@@ -42,7 +42,7 @@ if ((!$pun_user['g_delete_posts'] || (!$pun_user['g_delete_topics'] && $is_topic
 }
 
 // Load the delete.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/delete.php';
+require \pun_lang_path('delete.php');
 
 if (isset($_POST['delete'])) {
     /*

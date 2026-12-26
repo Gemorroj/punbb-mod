@@ -4,7 +4,7 @@
 
 require_once PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require_once PUN_ROOT.'include/attach/file_upload.php';
 
@@ -267,11 +267,11 @@ require_once PUN_ROOT.'include/attach/fetch.php';
 $db->query('UPDATE '.$db->prefix.'topics SET num_views=num_views+1 WHERE id='.$id) || \error('Unable to update topic', __FILE__, __LINE__, $db->error());
 
 // Load the viewtopic.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require_once \pun_lang_path('topic.php');
 
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require_once \pun_lang_path('post.php');
 
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require_once \pun_lang_path('misc.php');
 
 require_once PUN_ROOT.'wap/header.php';
 

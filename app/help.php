@@ -9,7 +9,7 @@ if (!$pun_user['g_read_board']) {
 }
 
 // Load the help.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/help.php';
+require \pun_lang_path('help.php');
 
 $page_title = \pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_help['Help'];
 

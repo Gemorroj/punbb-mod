@@ -54,42 +54,48 @@ function pun_public_url(string $path = ''): string
     return $base.'/'.\ltrim($path, '/');
 }
 
+function pun_languages(): array
+{
+    return ['Russian', 'English'];
+}
+
 function pun_valid_language(string $language): ?string
 {
-    if ('' !== $language
-        && !\str_contains($language, '/')
-        && !\str_contains($language, '\\')
-        && 1 === \preg_match('/^[a-zA-Z0-9_-]+$/', $language)
-        && \is_dir(PUN_ROOT.'lang/'.$language)
-        && \is_file(PUN_ROOT.'lang/'.$language.'/common.php')) {
-        return $language;
-    }
-
-    return null;
+    return \in_array($language, \pun_languages(), true) ? $language : null;
 }
 
 function pun_safe_language(string $language, ?string $default = null): string
 {
     global $pun_config;
 
-    $language = \basename(\str_replace('\\', '/', $language));
-
-    if (null === $default && isset($pun_config['o_default_lang']) && \is_string($pun_config['o_default_lang'])) {
-        $default = $pun_config['o_default_lang'];
+    if (null === $default) {
+        $default = $pun_config['o_default_lang'] ?? null;
     }
 
-    foreach ([$language, $default, 'Russian', 'English'] as $candidate) {
-        if (null === $candidate) {
-            continue;
-        }
-
-        $valid = \pun_valid_language($candidate);
-        if (null !== $valid) {
-            return $valid;
-        }
+    if (null !== \pun_valid_language($language)) {
+        return $language;
     }
 
-    return 'English';
+    if (\is_string($default) && null !== \pun_valid_language($default)) {
+        return $default;
+    }
+
+    return 'Russian';
+}
+
+function pun_lang_path(string $file, ?string $language = null): string
+{
+    global $pun_user, $pun_config;
+
+    if (\str_contains($file, '..') || \str_contains($file, '\\') || \str_starts_with($file, '/')) {
+        throw new InvalidArgumentException('Invalid language file "'.$file.'"');
+    }
+
+    if (null === $language) {
+        $language = (string) ($pun_user['language'] ?? $pun_config['o_default_lang'] ?? '');
+    }
+
+    return PUN_ROOT.'lang/'.\pun_safe_language($language).'/'.$file;
 }
 
 function pun_render_style_links(bool $with_elektra = false): string
@@ -788,7 +794,7 @@ function delete_topic($topic_id): void
         \strip_search_index($post_ids);
 
         // Delete attachments
-        include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+        include \pun_lang_path('fileup.php');
 
         include_once PUN_ROOT.'include/attach/file_upload.php';
         \delete_post_attachments($post_ids);
@@ -820,7 +826,7 @@ function delete_post($post_id, $topic_id): void
 
     \strip_search_index($post_id);
 
-    include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+    include \pun_lang_path('fileup.php');
 
     include_once PUN_ROOT.'include/attach/file_upload.php';
     \delete_post_attachments($post_id);
@@ -1165,21 +1171,6 @@ function maintenance_message(): void
     // Load the maintenance template
     $tpl_maint = \trim(\file_get_contents(PUN_ROOT.'include/template/maintenance.tpl'));
 
-    // START SUBST - <pun_include "*">
-    while (\preg_match('#<pun_include "([^/\\\\]*?)\.(php[45]?|inc|html?|txt)">#', $tpl_maint, $cur_include)) {
-        if (!\file_exists(PUN_ROOT.'include/user/'.$cur_include[1].'.'.$cur_include[2])) {
-            \error('Unable to process user include '.\htmlspecialchars($cur_include[0]).' from template maintenance.tpl. There is no such file in folder app/include/user/', __FILE__, __LINE__);
-        }
-
-        \ob_start();
-
-        include PUN_ROOT.'include/user/'.$cur_include[1].'.'.$cur_include[2];
-        $tpl_temp = \ob_get_contents();
-        $tpl_maint = \str_replace($cur_include[0], $tpl_temp, $tpl_maint);
-        \ob_end_clean();
-    }
-    // END SUBST - <pun_include "*">
-
     // START SUBST - <pun_head>
     \ob_start();
 
@@ -1228,21 +1219,6 @@ function redirect($destination_url, $message = '', $redirect_code = 302): void
 
     // Load the redirect template
     $tpl_redir = \trim(\file_get_contents(PUN_ROOT.'include/template/redirect.tpl'));
-
-    // START SUBST - <pun_include "*">
-    while (\preg_match('#<pun_include "([^/\\\\]*?)\.(php[45]?|inc|html?|txt)">#', $tpl_redir, $cur_include)) {
-        if (!\file_exists(PUN_ROOT.'include/user/'.$cur_include[1].'.'.$cur_include[2])) {
-            \error('Unable to process user include '.\htmlspecialchars($cur_include[0]).' from template redirect.tpl. There is no such file in folder app/include/user/', __FILE__, __LINE__);
-        }
-
-        \ob_start();
-
-        include PUN_ROOT.'include/user/'.$cur_include[1].'.'.$cur_include[2];
-        $tpl_temp = \ob_get_contents();
-        $tpl_redir = \str_replace($cur_include[0], $tpl_temp, $tpl_redir);
-        \ob_end_clean();
-    }
-    // END SUBST - <pun_include "*">
 
     // START SUBST - <pun_head>
     \ob_start();

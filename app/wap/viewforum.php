@@ -192,7 +192,7 @@ if ($db->num_rows($result)) {
 }
 
 // + Language
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/forum.php';
+require_once \pun_lang_path('forum.php');
 // - Language
 
 // Template Manager aka Smarty

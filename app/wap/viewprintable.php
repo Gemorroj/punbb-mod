@@ -13,7 +13,7 @@ if ($id < 1) {
 }
 
 // Load the viewtopic.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require \pun_lang_path('topic.php');
 
 // Fetch some info about the topic
 // if (!$pun_user['is_guest'])

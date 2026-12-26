@@ -76,7 +76,7 @@ if (PUN_ADMIN != $pun_user['g_id'] && (PUN_MOD != $pun_user['g_id'] || !\array_k
 }
 
 // Load the misc.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require \pun_lang_path('misc.php');
 
 // All other topic moderation features require a topic id in GET
 if (isset($_GET['tid'])) {
@@ -135,7 +135,7 @@ if (isset($_GET['tid'])) {
             \strip_search_index($posts);
 
             // Delete attachments
-            include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+            include \pun_lang_path('fileup.php');
 
             include PUN_ROOT.'include/attach/file_upload.php';
             \delete_post_attachments($posts);
@@ -192,7 +192,7 @@ if (isset($_GET['tid'])) {
     // Show the delete multiple posts view
 
     // Load the viewtopic.php language file
-    require PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+    require \pun_lang_path('topic.php');
 
     // Used to disable the Move and Delete buttons if there are no replies to this topic
     $button_status = (!$cur_topic['num_replies']) ? ' disabled="disabled"' : '';
@@ -483,7 +483,7 @@ if (isset($_REQUEST['delete_topics']) || isset($_POST['delete_topics_comply'])) 
         }
 
         // Delete attachments
-        include PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+        include \pun_lang_path('fileup.php');
 
         include_once PUN_ROOT.'include/attach/file_upload.php';
         \delete_post_attachments($post_ids);
@@ -579,7 +579,7 @@ if (isset($_REQUEST['delete_topics']) || isset($_POST['delete_topics_comply'])) 
 // No specific forum moderation action was specified in the query string, so we'll display the moderator forum
 
 // Load the viewforum.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/forum.php';
+require \pun_lang_path('forum.php');
 
 // Fetch some info about the forum
 $result = $db->query('SELECT f.forum_name, f.redirect_url, f.num_topics FROM '.$db->prefix.'forums AS f LEFT JOIN '.$db->prefix.'forum_perms AS fp ON (fp.forum_id=f.id AND fp.group_id='.$pun_user['g_id'].') WHERE (fp.read_forum IS NULL OR fp.read_forum=1) AND f.id='.$fid);

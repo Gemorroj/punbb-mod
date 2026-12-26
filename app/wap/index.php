@@ -125,10 +125,10 @@ if (1 == $pun_config['o_users_online']) {
 }
 
 // + Language
-include_once PUN_ROOT.'lang/'.$pun_user['language'].'/index.php';
+include_once \pun_lang_path('index.php');
 
 if ($pun_config['o_pms_enabled'] && 1 == $pun_user['g_pm']) {
-    include_once PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+    include_once \pun_lang_path('pms.php');
 }
 // - Language
 

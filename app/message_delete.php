@@ -13,9 +13,9 @@ if (!$id) {
 }
 
 // Load the delete.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require \pun_lang_path('pms.php');
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/delete.php';
+require \pun_lang_path('delete.php');
 
 // Fetch some info from the message we are deleting
 $result = $db->query('SELECT * FROM '.$db->prefix.'messages WHERE id='.$id);

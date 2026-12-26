@@ -7,9 +7,9 @@ if (!$pun_config['o_pms_enabled'] || $pun_user['is_guest'] || !$pun_user['g_pm']
 }
 
 // Load the post.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require \pun_lang_path('pms.php');
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
 if (isset($_POST['form_sent'])) {
     // confirm_referrer('message_send.php');

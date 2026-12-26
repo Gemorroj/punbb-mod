@@ -3,7 +3,7 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
@@ -108,7 +108,7 @@ if ((!$pun_user['g_edit_posts'] || $cur_post['poster_id'] != $pun_user['id'] || 
 }
 
 // Load the post.php/edit.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
 // Start with a clean slate
 $errors = [];

@@ -13,11 +13,11 @@ if ($pun_user['is_guest']) {
 }
 
 // Load the message.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require \pun_lang_path('pms.php');
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require \pun_lang_path('topic.php');
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require \pun_lang_path('misc.php');
 
 // Inbox or Sent?
 $box = isset($_GET['box']) ? (int) $_GET['box'] : 0;

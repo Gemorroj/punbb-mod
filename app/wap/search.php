@@ -6,7 +6,7 @@ require_once PUN_ROOT.'include/common.php';
 require_once PUN_ROOT.'wap/header.php';
 
 // Load the search.php language file
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/search.php';
+require_once \pun_lang_path('search.php');
 
 require_once PUN_ROOT.'include/parser.php';
 

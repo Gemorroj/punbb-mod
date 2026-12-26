@@ -655,7 +655,7 @@ function do_hide($text, $post, $matches)
 {
     global $pun_user, $lang_topic, $lang_common;
 
-    include_once PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+    include_once \pun_lang_path('topic.php');
 
     $matches[3] = (int) $matches[3];
 

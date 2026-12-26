@@ -11,7 +11,7 @@ PLEASE, DO NOT REMOVE LINK TO punbb.ru FROM CODE! THANKS!
  */
 
 // TODO : перенести названия в константы:
-require_once PUN_ROOT.'lang/'.$pun_user['language'].'/poll.php';
+require_once \pun_lang_path('poll.php');
 
 class Poll
 {

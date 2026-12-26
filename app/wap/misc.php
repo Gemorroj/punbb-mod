@@ -9,7 +9,7 @@ require PUN_ROOT.'include/common.php';
 require PUN_ROOT.'wap/header.php';
 
 // Load the misc.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/misc.php';
+require \pun_lang_path('misc.php');
 
 $action = $_GET['action'] ?? null;
 
@@ -19,7 +19,7 @@ $mark_forum_id = isset($_GET['fid']) ? (int) ($_GET['fid']) : 0; // wap_message(
 
 if ('rules' === $action) {
     // Load the registration.php language file
-    require PUN_ROOT.'lang/'.$pun_user['language'].'/registration.php';
+    require \pun_lang_path('registration.php');
 
     $page_title = $pun_config['o_board_title'].' / '.$lang_registration['Forum rules'];
 
@@ -100,7 +100,7 @@ if ('markread' === $action) {
         }
 
         // Load the "form e-mail" template
-        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/form_email.tpl'));
+        $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/form_email.tpl')));
 
         // The first row contains the subject
         $first_crlf = \strpos($mail_tpl, "\n");

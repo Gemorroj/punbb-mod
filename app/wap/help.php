@@ -10,7 +10,7 @@ if (!$pun_user['g_read_board']) {
 }
 
 // Load the help.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/help.php';
+require \pun_lang_path('help.php');
 
 require_once PUN_ROOT.'wap/header.php';
 

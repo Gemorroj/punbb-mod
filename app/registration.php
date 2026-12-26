@@ -8,13 +8,13 @@ if (!$pun_user['is_guest']) {
 }
 
 // Load the registration.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/registration.php';
+require \pun_lang_path('registration.php');
 
 // Load the registration.php/profile.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/prof_reg.php';
+require \pun_lang_path('prof_reg.php');
 
 // Profile
-require PUN_ROOT.'lang/'.$pun_user['language'].'/profile.php';
+require \pun_lang_path('profile.php');
 
 if (!$pun_config['o_regs_allow']) {
     \message($lang_registration['No new regs']);
@@ -207,7 +207,7 @@ if (isset($_GET['cancel'])) {
     // Must the user verify the registration or do we log him/her in right now?
     if (1 == $pun_config['o_regs_verify']) {
         // Load the "welcome" template
-        $mail_tpl = \trim(\file_get_contents(PUN_ROOT.'lang/'.$pun_user['language'].'/mail_templates/welcome.tpl'));
+        $mail_tpl = \trim(\file_get_contents(\pun_lang_path('mail_templates/welcome.tpl')));
 
         // The first row contains the subject
         $first_crlf = \strpos($mail_tpl, "\n");
@@ -469,14 +469,7 @@ echo '</div></fieldset></div>
 <br/></label>
 <?php
 
-$languages = [];
-$d = \dir(PUN_ROOT.'lang');
-while (false !== ($entry = $d->read())) {
-    if ('.' !== $entry[0] && \is_dir(PUN_ROOT.'lang/'.$entry) && \file_exists(PUN_ROOT.'lang/'.$entry.'/common.php')) {
-        $languages[] = $entry;
-    }
-}
-$d->close();
+$languages = \pun_languages();
 
 // Only display the language selection box if there's more than one language available
 if (\count($languages) > 1) {

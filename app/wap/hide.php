@@ -3,16 +3,16 @@
 
 require PUN_ROOT.'include/common.php';
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/fileup.php';
+require \pun_lang_path('fileup.php');
 
 require PUN_ROOT.'include/attach/file_upload.php';
 
 // Mod InstantQuote
 // // Mod InstantQuote
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/post.php';
+require \pun_lang_path('post.php');
 
-require PUN_ROOT.'lang/'.$pun_user['language'].'/pms.php';
+require \pun_lang_path('pms.php');
 
 if (!$pun_user['g_read_board']) {
     \wap_message($lang_common['No view']);
@@ -24,7 +24,7 @@ if ($pid < 1) {
 }
 
 // Load the viewtopic.php language file
-require PUN_ROOT.'lang/'.$pun_user['language'].'/topic.php';
+require \pun_lang_path('topic.php');
 
 // If a post ID is specified we determine topic ID and page number so we can redirect to the correct message
 $result = $db->query(
