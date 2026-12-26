@@ -141,16 +141,10 @@ INI
 Параметры подключения к БД задаются через переменные окружения `FORUM_DB_HOST`, `FORUM_DB_NAME`, `FORUM_DB_USER`, `FORUM_DB_PASSWORD` (см. `app/config.php`).
 Перед запуском задайте свой `$cookie_seed` (или `FORUM_COOKIE_SEED`) и для HTTPS `$cookie_secure = 1` (или `FORUM_COOKIE_SECURE=1`).
 
-Каталоги, в которые пишет приложение:
+Каталоги, в которые пишет приложение, уже есть в репозитории; после миграции/копирования файлов нужно только выставить владельца и права:
 
 ```bash
-mkdir -p app/uploads app/uploaded public/img/avatars public/img/thumb \
-  app/include/template/wap/new_line/cache \
-  app/include/template/wap/new_line/compiled \
-  app/include/template/wap/wap/cache \
-  app/include/template/wap/wap/compiled \
-  app/include/template/wap/xwab/cache \
-  app/include/template/wap/xwab/compiled
+cd /var/www/forum
 
 chown -R www-data:www-data \
   app/uploads \
