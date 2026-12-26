@@ -23,10 +23,27 @@ if (false === $conn) {
 
 \fwrite($conn, "220 fake.local ESMTP\r\n");
 $auth_step = 0;
+$in_data = false;
 while (false !== ($line = \fgets($conn, 512))) {
+    if ($in_data) {
+        if ('.' === \rtrim($line, "\r\n")) {
+            $in_data = false;
+            \fwrite($conn, "250 OK\r\n");
+        }
+
+        continue;
+    }
+
     $command = \trim($line);
     if (\str_starts_with($command, 'EHLO ') || \str_starts_with($command, 'HELO ')) {
-        \fwrite($conn, "250-fake.local\r\n250 AUTH LOGIN\r\n");
+        if ('starttls_fail' === $mode) {
+            \fwrite($conn, "250-fake.local\r\n250-STARTTLS\r\n250 AUTH LOGIN\r\n");
+        } else {
+            \fwrite($conn, "250-fake.local\r\n250 AUTH LOGIN\r\n");
+        }
+    } elseif ('STARTTLS' === $command) {
+        \fwrite($conn, "454 TLS not available\r\n");
+        break;
     } elseif ('AUTH LOGIN' === $command) {
         $auth_step = 1;
         \fwrite($conn, "334 VXNlcm5hbWU6\r\n");
@@ -42,6 +59,11 @@ while (false !== ($line = \fgets($conn, 512))) {
         }
     } elseif (\str_starts_with($command, 'MAIL FROM:')) {
         \fwrite($conn, "250 OK\r\n");
+    } elseif (\str_starts_with($command, 'RCPT TO:')) {
+        \fwrite($conn, "250 OK\r\n");
+    } elseif ('DATA' === $command) {
+        $in_data = true;
+        \fwrite($conn, "354 End data with <CR><LF>.<CR><LF>\r\n");
     } elseif ('QUIT' === $command) {
         @\fwrite($conn, "221 Bye\r\n");
         break;

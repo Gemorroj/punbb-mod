@@ -16,13 +16,34 @@ final class SmtpTest extends TestCase
 
     public function testSmtpParseAddressSupportsConfiguredFormats(): void
     {
-        self::assertSame(['ssl://mail.yandex.ru', 25], \smtp_parse_address('ssl://mail.yandex.ru'));
-        self::assertSame(['ssl://mail.yandex.ru', 25], \smtp_parse_address('ssl://mail.yandex.ru:25'));
-        self::assertSame(['mail.yandex.ru', 25], \smtp_parse_address('mail.yandex.ru'));
-        self::assertSame(['mail.yandex.ru', 25], \smtp_parse_address('mail.yandex.ru:25'));
-        self::assertSame(['tls://smtp.example.com', 587], \smtp_parse_address('tls://smtp.example.com:587'));
-        self::assertSame(['127.0.0.1', 2525], \smtp_parse_address('127.0.0.1:2525'));
-        self::assertSame(['', 25], \smtp_parse_address(''));
+        self::assertSame(
+            ['target' => 'ssl://mail.yandex.ru', 'host' => 'mail.yandex.ru', 'port' => 25],
+            \smtp_parse_address('ssl://mail.yandex.ru')
+        );
+        self::assertSame(
+            ['target' => 'ssl://mail.yandex.ru', 'host' => 'mail.yandex.ru', 'port' => 25],
+            \smtp_parse_address('ssl://mail.yandex.ru:25')
+        );
+        self::assertSame(
+            ['target' => 'mail.yandex.ru', 'host' => 'mail.yandex.ru', 'port' => 25],
+            \smtp_parse_address('mail.yandex.ru')
+        );
+        self::assertSame(
+            ['target' => 'mail.yandex.ru', 'host' => 'mail.yandex.ru', 'port' => 25],
+            \smtp_parse_address('mail.yandex.ru:25')
+        );
+        self::assertSame(
+            ['target' => 'tls://smtp.example.com', 'host' => 'smtp.example.com', 'port' => 587],
+            \smtp_parse_address('tls://smtp.example.com:587')
+        );
+        self::assertSame(
+            ['target' => '127.0.0.1', 'host' => '127.0.0.1', 'port' => 2525],
+            \smtp_parse_address('127.0.0.1:2525')
+        );
+        self::assertSame(
+            ['target' => '', 'host' => '', 'port' => 25],
+            \smtp_parse_address('')
+        );
     }
 
     public function testSmtpCheckValidatesInputBeforeConnecting(): void
@@ -46,6 +67,23 @@ final class SmtpTest extends TestCase
         self::assertSame('', $result['error']);
     }
 
+    public function testSmtpSupportsStartTlsDetection(): void
+    {
+        self::assertTrue(\smtp_supports_starttls("250-fake.local\r\n250-STARTTLS\r\n250 AUTH LOGIN"));
+        self::assertTrue(\smtp_supports_starttls("250 fake.local\r\n250 STARTTLS"));
+        self::assertFalse(\smtp_supports_starttls("250-fake.local\r\n250 AUTH LOGIN"));
+    }
+
+    public function testSmtpCheckRequestsStartTlsWhenAdvertised(): void
+    {
+        $result = $this->withFakeServer('starttls_fail', static function (int $port): array {
+            return \smtp_check('127.0.0.1:'.$port, 'user', 'pass');
+        });
+
+        self::assertFalse($result['success']);
+        self::assertStringContainsString('454 TLS not available', $result['error']);
+    }
+
     public function testSmtpCheckWorksWithoutAuthentication(): void
     {
         $result = $this->withFakeServer('ok', static function (int $port): array {
@@ -65,10 +103,33 @@ final class SmtpTest extends TestCase
         self::assertStringContainsString('535 Authentication failed', $result['error']);
     }
 
-    /**
-     * @return array{success: bool, error: string}
-     */
-    private function withFakeServer(string $mode, callable $callback): array
+    public function testSmtpMailSendsMessage(): void
+    {
+        $previous = $GLOBALS['pun_config'] ?? null;
+
+        try {
+            $result = $this->withFakeServer('ok', static function (int $port): bool {
+                $GLOBALS['pun_config'] = [
+                    'o_smtp_host' => '127.0.0.1:'.$port,
+                    'o_smtp_user' => 'user',
+                    'o_smtp_pass' => 'pass',
+                    'o_webmaster_email' => 'sender@example.com',
+                ];
+
+                return \smtp_mail('recipient@example.com', 'Subject', 'Message');
+            });
+
+            self::assertTrue($result);
+        } finally {
+            if (null === $previous) {
+                unset($GLOBALS['pun_config']);
+            } else {
+                $GLOBALS['pun_config'] = $previous;
+            }
+        }
+    }
+
+    private function withFakeServer(string $mode, callable $callback): mixed
     {
         if (!\function_exists('proc_open')) {
             self::markTestSkipped('proc_open is required for fake SMTP server tests.');
