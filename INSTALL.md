@@ -141,10 +141,11 @@ INI
 Параметры подключения к БД задаются через переменные окружения `FORUM_DB_HOST`, `FORUM_DB_NAME`, `FORUM_DB_USER`, `FORUM_DB_PASSWORD` (см. `app/config.php`).
 Перед запуском задайте свой `$cookie_seed` (или `FORUM_COOKIE_SEED`) и для HTTPS `$cookie_secure = 1` (или `FORUM_COOKIE_SECURE=1`).
 
-Каталоги, в которые пишет приложение, уже есть в репозитории; после миграции/копирования файлов нужно только выставить владельца и права:
+Каталоги, в которые пишет приложение, уже есть в репозитории. Код должен принадлежать root, записываемые каталоги — frankenphp:
 
 ```bash
 cd /var/www/forum
+chown -R root:root .
 
 chown -R frankenphp:frankenphp \
   app/uploads \
