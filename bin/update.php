@@ -298,6 +298,20 @@ if ('0.6.2' == $version) {
     $version = '0.7.0';
 }
 
+if ('0.7.0' == $version) {
+    $query = $db->query('ALTER TABLE `online` ENGINE=InnoDB');
+    if (!$query) {
+        $errors[] = \var_export($db->error(), true);
+    } else {
+        $query = $db->query('UPDATE `config` SET `conf_value` = "0.7.1" WHERE `config`.`conf_name` = "o_show_version" LIMIT 1 ;');
+        if (!$query) {
+            $errors[] = \var_export($db->error(), true);
+        }
+
+        $version = '0.7.1';
+    }
+}
+
 if (!$errors) {
     foreach (['uploaded', 'uploads_conf', 'uploads_types'] as $legacyUploadsTable) {
         $query = $db->query('DROP TABLE IF EXISTS `'.$db->prefix.$legacyUploadsTable.'`');

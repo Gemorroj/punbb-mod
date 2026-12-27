@@ -171,7 +171,7 @@ $db->query("INSERT INTO `config` (`conf_name`, `conf_value`) VALUES
 ('file_thumb_path', 'img/thumb/'),
 ('file_upload_path', 'uploads/'),
 ('poll_enabled', '1'),
-('o_show_version', '0.7.0');") || $fail();
+('o_show_version', '0.7.1');") || $fail();
 
 $db->query("CREATE TABLE IF NOT EXISTS `forums` (
 `id` int(10) unsigned NOT NULL auto_increment,
@@ -271,7 +271,7 @@ $db->query("CREATE TABLE IF NOT EXISTS `online` (
 `logged` int(10) unsigned NOT NULL default '0',
 `idle` tinyint(1) NOT NULL default '0',
 UNIQUE KEY `online_user_id_ident_idx` (`user_id`,`ident`)
-) ENGINE=MEMORY DEFAULT CHARSET=utf8mb4;") || $fail();
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;") || $fail();
 
 $db->query("CREATE TABLE IF NOT EXISTS `posts` (
 `id` int(10) unsigned NOT NULL auto_increment,
