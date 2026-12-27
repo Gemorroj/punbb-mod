@@ -146,7 +146,7 @@ INI
 ```bash
 cd /var/www/forum
 
-chown -R www-data:www-data \
+chown -R frankenphp:frankenphp \
   app/uploads \
   public/img/avatars \
   public/img/thumb \
@@ -192,7 +192,7 @@ QUIT;
 Первичная установка форума (из корня проекта):
 
 ```bash
-sudo -u www-data env \
+sudo -u frankenphp env \
   FORUM_DB_HOST=127.0.0.1 \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
@@ -233,6 +233,11 @@ forum.wapinet.ru {
     }
 
     log {
+        output file /var/log/frankenphp/forum-access.log {
+            roll_size 100MiB
+            roll_keep 10
+            roll_keep_for 720h
+        }
         format json
     }
 
@@ -273,8 +278,8 @@ CADDY
 install -d /etc/systemd/system/frankenphp.service.d
 cat > /etc/systemd/system/frankenphp.service.d/forum.conf <<'UNIT'
 [Service]
-User=www-data
-Group=www-data
+User=frankenphp
+Group=frankenphp
 WorkingDirectory=/var/www/forum
 
 Environment=FORUM_DB_HOST=127.0.0.1
@@ -295,9 +300,12 @@ RestartSec=3s
 
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 LimitNOFILE=1048576
+LogsDirectory=frankenphp
+LogsDirectoryMode=0750
 UNIT
 
-install -d -o www-data -g www-data /var/lib/frankenphp
+install -d -o frankenphp -g frankenphp /var/lib/frankenphp
+install -d -o frankenphp -g frankenphp -m 0750 /var/log/frankenphp
 systemctl daemon-reload
 ```
 
@@ -310,6 +318,7 @@ systemctl enable frankenphp
 systemctl start frankenphp
 systemctl status frankenphp
 journalctl -u frankenphp -f
+tail -f /var/log/frankenphp/forum-access.log
 ```
 
 Проверка:
@@ -327,7 +336,7 @@ ufw allow 443/tcp
 ufw allow 443/udp
 ```
 
-Логи PHP-ошибок пишутся в journald (`journalctl -u frankenphp`).
+Access-лог (JSON) пишется в `/var/log/frankenphp/forum-access.log` с встроенной ротацией Caddy; логи запуска, TLS и PHP-ошибок — в journald (`journalctl -u frankenphp`).
 
 ## Обновление
 
@@ -335,7 +344,7 @@ ufw allow 443/udp
 cd /var/www/forum
 git pull
 php-zts ../composer.phar install --no-dev --optimize-autoloader
-sudo -u www-data env \
+sudo -u frankenphp env \
   FORUM_DB_HOST=127.0.0.1 \
   FORUM_DB_NAME=forum \
   FORUM_DB_USER=forum \
@@ -346,4 +355,5 @@ systemctl restart frankenphp
 
 `systemctl reload frankenphp` перезагружает только Caddyfile.
 После изменения PHP-кода или шаблонов нужен `restart`: при `opcache.validate_timestamps=0`
-иначе останется старый код/скомпилированные шаблоны.
+иначе останется старый код/скомпилированные шаблоны. Изменение параметров `output file`
+в блоке `log` тоже требует `restart`, а не `reload`.
