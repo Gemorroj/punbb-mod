@@ -10,7 +10,7 @@ require PUN_ROOT.'include/common_admin.php';
 include PUN_ROOT.'lang/Russian/admin.php';
 
 if ($pun_user['g_id'] > PUN_ADMIN) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 if (isset($_GET['action']) || isset($_POST['prune']) || isset($_POST['prune_comply'])) {

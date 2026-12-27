@@ -427,7 +427,7 @@ function check_bans(): void
 
         if ($cur_ban['username'] && !\strcasecmp($pun_user['username'], $cur_ban['username'])) {
             $db->query('DELETE FROM '.$db->prefix.'online WHERE ident=\''.$db->escape($pun_user['username']).'\'') || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
-            \message($lang_common['Ban message'].' '.(($cur_ban['expire']) ? $lang_common['Ban message 2'].' '.\mb_strtolower(\format_time($cur_ban['expire'], true)).'. ' : '').(($cur_ban['message']) ? $lang_common['Ban message 3'].'<br /><br /><strong>'.\pun_htmlspecialchars($cur_ban['message']).'</strong><br /><br />' : '<br /><br />').$lang_common['Ban message 4'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', true);
+            \message($lang_common['Ban message'].' '.(($cur_ban['expire']) ? $lang_common['Ban message 2'].' '.\mb_strtolower(\format_time($cur_ban['expire'], true)).'. ' : '').(($cur_ban['message']) ? $lang_common['Ban message 3'].'<br /><br /><strong>'.\pun_htmlspecialchars($cur_ban['message']).'</strong><br /><br />' : '<br /><br />').$lang_common['Ban message 4'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 403, true);
         }
 
         if ($cur_ban['ip']) {
@@ -438,7 +438,7 @@ function check_bans(): void
 
                 if (\str_starts_with($user_ip, $cur_ban_ips[$i])) {
                     $db->query('DELETE FROM '.$db->prefix.'online WHERE ident=\''.$db->escape($pun_user['username']).'\'') || \error('Unable to delete from online list', __FILE__, __LINE__, $db->error());
-                    \message($lang_common['Ban message'].' '.(($cur_ban['expire']) ? $lang_common['Ban message 2'].' '.\mb_strtolower(\format_time($cur_ban['expire'], true)).'. ' : '').(($cur_ban['message']) ? $lang_common['Ban message 3'].'<br /><br /><strong>'.\pun_htmlspecialchars($cur_ban['message']).'</strong><br /><br />' : '<br /><br />').$lang_common['Ban message 4'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', true);
+                    \message($lang_common['Ban message'].' '.(($cur_ban['expire']) ? $lang_common['Ban message 2'].' '.\mb_strtolower(\format_time($cur_ban['expire'], true)).'. ' : '').(($cur_ban['message']) ? $lang_common['Ban message 3'].'<br /><br /><strong>'.\pun_htmlspecialchars($cur_ban['message']).'</strong><br /><br />' : '<br /><br />').$lang_common['Ban message 4'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 403, true);
                 }
             }
         }
@@ -1000,9 +1000,13 @@ function paginate($num_pages, $cur_page, $link_to)
 //
 // Display a message
 //
-function message($message, $no_back_link = false): void
+function message($message, int $status = 400, $no_back_link = false): void
 {
     global $db, $pun_user, $lang_common, $pun_config, $pun_start, $tpl_main, $id;
+
+    if (!\headers_sent()) {
+        \http_response_code($status);
+    }
 
     if (!\defined('PUN_HEADER')) {
         $page_title = \pun_htmlspecialchars($pun_config['o_board_title']).' / '.$lang_common['Info'];
@@ -1025,9 +1029,13 @@ function message($message, $no_back_link = false): void
     exit;
 }
 
-function wap_message($message, $no_back_link = false): void
+function wap_message($message, int $status = 400, $no_back_link = false): void
 {
     global $db, $pun_user, $lang_common, $pun_config, $pun_start, $tpl_main, $smarty;
+
+    if (!\headers_sent()) {
+        \http_response_code($status);
+    }
 
     if (!\defined('PUN_HEADER')) {
         require_once PUN_ROOT.'wap/header.php';

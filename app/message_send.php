@@ -3,7 +3,7 @@
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_config['o_pms_enabled'] || $pun_user['is_guest'] || !$pun_user['g_pm']) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Load the post.php language file
@@ -21,7 +21,7 @@ if (isset($_POST['form_sent'])) {
         }
         if ([$last] = $db->fetch_row($result)) {
             if (($_SERVER['REQUEST_TIME'] - $last) < $pun_user['g_post_flood']) {
-                \message($lang_pms['Flood start'].' '.$pun_user['g_post_flood'].' '.$lang_pms['Flood end']);
+                \message($lang_pms['Flood start'].' '.$pun_user['g_post_flood'].' '.$lang_pms['Flood end'], 429);
             }
         }
     }
@@ -33,7 +33,7 @@ if (isset($_POST['form_sent'])) {
     }
     $user = $db->fetch_assoc($result);
     if (!$user) {
-        \message($lang_pms['No user']);
+        \message($lang_pms['No user'], 404);
     }
     $result = $db->query('SELECT messages_enable FROM '.$db->prefix.'users WHERE id='.$user['id']);
     if (!$result) {
@@ -41,7 +41,7 @@ if (isset($_POST['form_sent'])) {
     }
     $result = $db->fetch_assoc($result);
     if (!$result['messages_enable']) {
-        \message($lang_pms['Receiver'].' '.$_POST['req_username'].' '.$lang_pms['Disable options']);
+        \message($lang_pms['Receiver'].' '.$_POST['req_username'].' '.$lang_pms['Disable options'], 403);
     }
 
     // Smileys
@@ -97,7 +97,7 @@ if (isset($_POST['form_sent'])) {
     // Send message
     if ([$id, $user, $status, $group_pm_limit, $messages_enable] = $db->fetch_row($result)) {
         if (!$messages_enable) {
-            \message($lang_pms['Receiver'].' '.$_POST['req_username'].' '.$lang_pms['Disable options']);
+            \message($lang_pms['Receiver'].' '.$_POST['req_username'].' '.$lang_pms['Disable options'], 403);
         }
 
         // if(list($id,$user,$status) = $db->fetch_row($result)){
@@ -160,7 +160,7 @@ if (isset($_POST['form_sent'])) {
             )') || \error('Unable to send message', __FILE__, __LINE__, $db->error());
         }
     } else {
-        \message($lang_pms['No user']);
+        \message($lang_pms['No user'], 404);
     }
 
     $topic_redirect = (int) $_POST['topic_redirect'];
@@ -217,7 +217,7 @@ if (isset($_POST['form_sent'])) {
     $form_name = 'post';
 
     if (1 != $pun_user['messages_enable']) {
-        \message($lang_pms['PM disabled'].' <a href="message_list.php?&amp;box=2">'.$lang_pms['Options PM'].'</a>');
+        \message($lang_pms['PM disabled'].' <a href="message_list.php?&amp;box=2">'.$lang_pms['Options PM'].'</a>', 403);
     }
     $required_fields = ['req_message' => $lang_common['Message'], 'req_subject' => $lang_common['Subject'], 'req_username' => $lang_pms['Send to']];
 

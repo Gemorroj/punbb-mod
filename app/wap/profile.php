@@ -12,7 +12,7 @@ if ($id < 2) {
 }
 
 if (!$pun_user['g_read_board'] && ('change_pass' != $action || !isset($_GET['key']))) {
-    \wap_message($lang_common['No view']);
+    \wap_message($lang_common['No view'], 403);
 }
 
 // Load the profile.php/registration.php language file
@@ -45,14 +45,14 @@ if ('change_pass' == $action) {
         } else {
             $db->query('UPDATE '.$db->prefix.'users SET password=\''.$new_password_hash.'\', activate_string=NULL, activate_key=NULL WHERE id='.$id) || \error('Unable to update password', __FILE__, __LINE__, $db->error());
 
-            \wap_message($lang_profile['Pass updated'], true);
+            \wap_message($lang_profile['Pass updated'], 200, true);
         }
     }
 
     // Make sure we are allowed to change this users password
     if ($pun_user['id'] != $id) {
         if ($pun_user['g_id'] > PUN_MOD) { // A regular user trying to change another users password?
-            \wap_message($lang_common['No permission']);
+            \wap_message($lang_common['No permission'], 403);
         } elseif (PUN_MOD == $pun_user['g_id']) {
             // A moderator trying to change a users password?
             $result = $db->query('SELECT group_id FROM '.$db->prefix.'users WHERE id='.$id);
@@ -66,7 +66,7 @@ if ('change_pass' == $action) {
             if (!$pun_config['p_mod_edit_users'] || !$pun_config['p_mod_change_passwords']
                     || $db->result($result) < PUN_GUEST
             ) {
-                \wap_message($lang_common['No permission']);
+                \wap_message($lang_common['No permission'], 403);
             }
         }
     }
@@ -139,7 +139,7 @@ if ('change_email' == $action) {
     // Make sure we are allowed to change this users e-mail
     if ($pun_user['id'] != $id) {
         if ($pun_user['g_id'] > PUN_MOD) { // A regular user trying to change another users e-mail?
-            \wap_message($lang_common['No permission']);
+            \wap_message($lang_common['No permission'], 403);
         } elseif (PUN_MOD == $pun_user['g_id']) {
             // A moderator trying to change a users e-mail?
             $result = $db->query('SELECT group_id FROM '.$db->prefix.'users WHERE id='.$id);
@@ -151,7 +151,7 @@ if ('change_email' == $action) {
             }
 
             if (!$pun_config['p_mod_edit_users'] || $db->result($result) < PUN_GUEST) {
-                \wap_message($lang_common['No permission']);
+                \wap_message($lang_common['No permission'], 403);
             }
         }
     }
@@ -170,7 +170,7 @@ if ('change_email' == $action) {
         } else {
             $db->query('UPDATE '.$db->prefix.'users SET email=activate_string, activate_string=NULL, activate_key=NULL WHERE id='.$id) || \error('Unable to update e-mail address', __FILE__, __LINE__, $db->error());
 
-            \wap_message($lang_profile['E-mail updated'], true);
+            \wap_message($lang_profile['E-mail updated'], 200, true);
         }
     } elseif (isset($_POST['form_sent'])) {
         if (\pun_hash($_POST['req_password']) != $pun_user['password']) {
@@ -235,7 +235,7 @@ if ('change_email' == $action) {
         $mail_message = \str_replace('<board_mailer>', $pun_config['o_board_title'].' '.$lang_common['Mailer'], $mail_message);
         if (!\pun_mail($new_email, $mail_subject, $mail_message)) {
             $db->rollback();
-            \wap_message($lang_profile['Activate e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
+            \wap_message($lang_profile['Activate e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 500);
         }
 
         if (!$db->commit()) {
@@ -263,7 +263,7 @@ if ('change_email' == $action) {
             \pun_mail($pun_config['o_mailing_list'], $mail_subject, $mail_message);
         }
 
-        \wap_message($lang_profile['Activate e-mail sent'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', true);
+        \wap_message($lang_profile['Activate e-mail sent'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 200, true);
     }
 
     $page_title = $pun_config['o_board_title'].' / '.$lang_common['Profile'].' - '.$lang_profile['Change e-mail'];
@@ -280,11 +280,11 @@ if ('change_email' == $action) {
 }
 if ('upload_avatar' == $action || 'upload_avatar2' == $action) {
     if (!$pun_config['o_avatars']) {
-        \wap_message($lang_profile['Avatars disabled']);
+        \wap_message($lang_profile['Avatars disabled'], 403);
     }
 
     if ($pun_user['id'] != $id && $pun_user['g_id'] > PUN_MOD) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     if (isset($_POST['form_sent'])) {
@@ -345,7 +345,7 @@ if ('upload_avatar' == $action || 'upload_avatar2' == $action) {
                 '/'.$id.'.tmp')
             ) {
                 \wap_message($lang_profile['Move failed'].' <a href="mailto:'.$pun_config['o_admin_email'].
-                    '">'.$pun_config['o_admin_email'].'</a>.');
+                    '">'.$pun_config['o_admin_email'].'</a>.', 500);
             }
 
             // Now check the width/height
@@ -404,7 +404,7 @@ if ('upload_avatar' == $action || 'upload_avatar2' == $action) {
 }
 if ('delete_avatar' == $action) {
     if ($pun_user['id'] != $id && $pun_user['g_id'] > PUN_MOD) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     // confirm_referrer('profile.php');
@@ -420,7 +420,7 @@ if ('delete_avatar' == $action) {
     \wap_redirect('profile.php?section=personality&id='.$id);
 } elseif (isset($_POST['update_group_membership'])) {
     if ($pun_user['g_id'] > PUN_ADMIN) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     // confirm_referrer('profile.php');
@@ -457,7 +457,7 @@ if ('delete_avatar' == $action) {
     \wap_redirect('profile.php?section=admin&id='.$id);
 } elseif (isset($_POST['update_forums']) && $_POST['update_forums']) {
     if ($pun_user['g_id'] > PUN_ADMIN) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     // confirm_referrer('profile.php');
@@ -504,13 +504,13 @@ if ('delete_avatar' == $action) {
     \wap_redirect('profile.php?section=admin&id='.$id);
 } elseif (isset($_POST['ban']) && $_POST['ban']) {
     if ($pun_user['g_id'] > PUN_MOD || (PUN_MOD == $pun_user['g_id'] && !$pun_config['p_mod_ban_users'])) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     \wap_redirect('admin_bans.php?add_ban='.$id);
 } elseif (isset($_POST['delete_user']) && $_POST['delete_user'] || isset($_POST['delete_user_comply']) && $_POST['delete_user_comply']) {
     if ($pun_user['g_id'] > PUN_ADMIN) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     // confirm_referrer('profile.php');
@@ -665,7 +665,7 @@ if ('delete_avatar' == $action) {
         $pun_user['g_id'] && !$pun_config['p_mod_edit_users']) || (PUN_MOD == $pun_user['g_id']
         && $group_id < PUN_GUEST))
     ) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     /*

@@ -19,7 +19,7 @@ require \pun_lang_path('prof_reg.php');
 require \pun_lang_path('profile.php');
 
 if (!$pun_config['o_regs_allow']) {
-    \wap_message($lang_registration['No new regs']);
+    \wap_message($lang_registration['No new regs'], 403);
 }
 
 if (1 == $pun_config['o_regs_verify_image']) {
@@ -48,7 +48,7 @@ if (@$_GET['cancel']) {
     }
 
     if ($db->num_rows($result)) {
-        \wap_message($lang_registration['Timeout']);
+        \wap_message($lang_registration['Timeout'], 429);
     }
 
     // IMAGE VERIFICATION MOD BEGIN
@@ -113,12 +113,12 @@ if (@$_GET['cancel']) {
     }
     if (1 == $pun_config['o_regs_verify']) {
         if (!\is_email_not_spammer($email1)) {
-            \wap_message($lang_registration['E-mail is spammer']);
+            \wap_message($lang_registration['E-mail is spammer'], 403);
         }
     }
 
     if (!\is_ip_not_spammer(\get_remote_address())) {
-        \wap_message($lang_registration['IP is spammer']);
+        \wap_message($lang_registration['IP is spammer'], 403);
     }
 
     // Check it it's a banned e-mail address
@@ -206,7 +206,7 @@ if (@$_GET['cancel']) {
 
         if (!\pun_mail($email1, $mail_subject, $mail_message)) {
             $db->rollback();
-            \wap_message($lang_registration['Reg e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
+            \wap_message($lang_registration['Reg e-mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 500);
         }
     }
 
@@ -240,7 +240,7 @@ if (@$_GET['cancel']) {
     }
 
     if (1 == $pun_config['o_regs_verify']) {
-        \wap_message($lang_registration['Reg e-mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', true);
+        \wap_message($lang_registration['Reg e-mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 200, true);
     }
 
     \pun_setcookie($new_uid, $password_hash, ($save_pass) ? $now + 31536000 : 0);

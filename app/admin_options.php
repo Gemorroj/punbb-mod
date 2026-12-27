@@ -10,7 +10,7 @@ require PUN_ROOT.'include/common_admin.php';
 include PUN_ROOT.'lang/Russian/admin.php';
 
 if ($pun_user['g_id'] > PUN_ADMIN) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 if (@$_POST['form_sent']) {
@@ -36,10 +36,10 @@ if (@$_POST['form_sent']) {
 
         $smtp_result = \smtp_check($smtp_host, (string) ($form['smtp_user'] ?? ''), (string) ($form['smtp_pass'] ?? ''));
         if ($smtp_result['success']) {
-            \message($lang_admin['options_smtp_test_success']);
+            \message($lang_admin['options_smtp_test_success'], 200);
         }
 
-        \message($lang_admin['options_smtp_test_failed'].' '.$smtp_result['error']);
+        \message($lang_admin['options_smtp_test_failed'].' '.$smtp_result['error'], 200);
     }
 
     if (!$form['board_title']) {

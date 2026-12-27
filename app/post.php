@@ -14,7 +14,7 @@ if (2 == $pun_user['g_post_replies']) {
 }
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $tid = isset($_GET['tid']) ? (int) ($_GET['tid']) : 0;
@@ -96,7 +96,7 @@ if (!$is_admmod && ($tid && 1 == $pun_config['file_first_only'])) {
 
 // Do we have permission to post?
 if ((($tid && ((!$cur_posting['post_replies'] && !$pun_user['g_post_replies']) || '0' == $cur_posting['post_replies'])) || ($fid && ((!$cur_posting['post_topics'] && !$pun_user['g_post_topics']) || '0' == $cur_posting['post_topics'])) || 1 == @$cur_posting['closed']) && !$is_admmod) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Load the post.php language file

@@ -4,7 +4,7 @@
 require_once PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
-    \wap_message($lang_common['No view']);
+    \wap_message($lang_common['No view'], 403);
 }
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -85,7 +85,7 @@ if ((!$pun_user['g_delete_posts']
      || 1 == $cur_post['closed'])
     && !$is_admmod
 ) {
-    \wap_message($lang_common['No permission']);
+    \wap_message($lang_common['No permission'], 403);
 }
 
 if (isset($_POST['delete'])) {

@@ -49,7 +49,7 @@ if (isset($_POST['form_sent']) && 'in' === @$_GET['action']) {
 
     if (!$authorized) {
         // wap_message($lang_login['Wrong user/pass'] . ' <a href="login.php?action=forget">' . $lang_login['Forgotten pass'] . '</a>');
-        \wap_message($lang_login['Wrong user/pass']);
+        \wap_message($lang_login['Wrong user/pass'], 401);
     }
 
     // Update the status if this is the first time the user logged in
@@ -142,10 +142,10 @@ if (isset($_POST['form_sent']) && 'in' === @$_GET['action']) {
             }
 
             if ($send_failed) {
-                \wap_message($lang_login['Forget mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
+                \wap_message($lang_login['Forget mail error'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 500);
             }
 
-            \wap_message($lang_login['Forget mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.');
+            \wap_message($lang_login['Forget mail'].' <a href="mailto:'.$pun_config['o_admin_email'].'">'.$pun_config['o_admin_email'].'</a>.', 200);
         } else {
             \wap_message($lang_login['No e-mail match'].' '.\htmlspecialchars($email).'.');
         }

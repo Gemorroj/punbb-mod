@@ -26,12 +26,12 @@ if (isset($_POST['run_merge'])) {
     // Make sure the forum specified exists
     $result = $db->query('SELECT * FROM '.$db->prefix.'forums WHERE id='.$forum1);
     if (!$db->num_rows($result)) {
-        \message('Такого форума - источника нет.');
+        \message('Такого форума - источника нет.', 404);
     }
 
     $result = $db->query('SELECT * FROM '.$db->prefix.'forums WHERE id='.$forum2);
     if (!$db->num_rows($result)) {
-        \message('Такого форума - назначения нет.');
+        \message('Такого форума - назначения нет.', 404);
     }
 
     // Make sure the forums being merged aren't the same

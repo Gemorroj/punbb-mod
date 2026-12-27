@@ -10,7 +10,7 @@ require PUN_ROOT.'include/common_admin.php';
 include PUN_ROOT.'lang/Russian/admin.php';
 
 if ($pun_user['g_id'] > PUN_MOD) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Show IP statistics for a certain user ID

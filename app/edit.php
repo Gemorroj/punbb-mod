@@ -7,7 +7,7 @@ require \pun_lang_path('fileup.php');
 require PUN_ROOT.'include/attach/file_upload.php';
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $id = isset($_GET['id']) ? (int) ($_GET['id']) : 0;
@@ -78,7 +78,7 @@ if (!$is_admmod && ($id != $topic_post_id && 1 == $pun_config['file_first_only']
 
 // Do we have permission to edit this post?
 if ((!$pun_user['g_edit_posts'] || $cur_post['poster_id'] != $pun_user['id'] || 1 == $cur_post['closed']) && !$is_admmod) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Load the post.php/edit.php language file

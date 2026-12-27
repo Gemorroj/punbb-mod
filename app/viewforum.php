@@ -14,7 +14,7 @@ if (!$pun_user['is_guest']) {
 // REAL MARK TOPIC AS READ MOD END
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $id = isset($_GET['id']) ? (int) ($_GET['id']) : 0;

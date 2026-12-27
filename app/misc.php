@@ -36,7 +36,7 @@ if ('rules' === $action) {
     require_once PUN_ROOT.'footer.php';
 } elseif ('markread' === $action) {
     if ($pun_user['is_guest']) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     // fix problem with null $pun_user['logged']
@@ -69,7 +69,7 @@ if ('rules' === $action) {
     \redirect('index.php', $lang_misc['Mark read redirect']);
 } elseif (isset($_GET['email'])) {
     if ($pun_user['is_guest']) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     $recipient_id = (int) $_GET['email'];
@@ -88,7 +88,7 @@ if ('rules' === $action) {
     [$recipient, $recipient_email, $email_setting] = $db->fetch_row($result);
 
     if (2 == $email_setting && $pun_user['g_id'] > PUN_MOD) {
-        \message($lang_misc['Form e-mail disabled']);
+        \message($lang_misc['Form e-mail disabled'], 403);
     }
 
     if (isset($_POST['form_sent'])) {
@@ -121,7 +121,7 @@ if ('rules' === $action) {
         include_once PUN_ROOT.'include/email.php';
 
         if (!\pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>')) {
-            \message($lang_misc['E-mail send error']);
+            \message($lang_misc['E-mail send error'], 500);
         }
 
         \redirect(\htmlspecialchars($_POST['redirect_url']), $lang_misc['E-mail sent redirect']);
@@ -162,7 +162,7 @@ if ('rules' === $action) {
     require_once PUN_ROOT.'footer.php';
 } elseif (isset($_GET['report'])) {
     if ($pun_user['is_guest']) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     $post_id = (int) $_GET['report'];
@@ -221,7 +221,7 @@ if ('rules' === $action) {
         }
 
         if ($report_mail_failed && 1 == $pun_config['o_report_method']) {
-            \message($lang_misc['E-mail send error']);
+            \message($lang_misc['E-mail send error'], 500);
         }
 
         \redirect('viewtopic.php?pid='.$post_id.'#p'.$post_id, $lang_misc['Report redirect']);
@@ -254,7 +254,7 @@ if ('rules' === $action) {
     require_once PUN_ROOT.'footer.php';
 } elseif (isset($_GET['subscribe'])) {
     if ($pun_user['is_guest'] || 1 != $pun_config['o_subscriptions']) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     $topic_id = (int) $_GET['subscribe'];
@@ -284,7 +284,7 @@ if ('rules' === $action) {
     \redirect('viewtopic.php?id='.$topic_id, $lang_misc['Subscribe redirect']);
 } elseif (isset($_GET['unsubscribe'])) {
     if ($pun_user['is_guest'] || 1 != $pun_config['o_subscriptions']) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     $topic_id = (int) $_GET['unsubscribe'];

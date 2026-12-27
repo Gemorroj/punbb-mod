@@ -32,7 +32,7 @@ if ('rules' === $action) {
 }
 if ('markread' === $action) {
     if ($pun_user['is_guest']) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     // fix problem with null $pun_user['logged']
@@ -64,7 +64,7 @@ if ('markread' === $action) {
     \wap_redirect('index.php');
 } elseif (isset($_GET['email'])) {
     if ($pun_user['is_guest']) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     $recipient_id = (int) $_GET['email'];
@@ -83,7 +83,7 @@ if ('markread' === $action) {
     [$recipient, $recipient_email, $email_setting] = $db->fetch_row($result);
 
     if (2 == $email_setting && $pun_user['g_id'] > PUN_MOD) {
-        \wap_message($lang_misc['Form e-mail disabled']);
+        \wap_message($lang_misc['Form e-mail disabled'], 403);
     }
 
     if (isset($_POST['form_sent'])) {
@@ -116,7 +116,7 @@ if ('markread' === $action) {
         require_once PUN_ROOT.'include/email.php';
 
         if (!\pun_mail($recipient_email, $mail_subject, $mail_message, '"'.\str_replace('"', '', $pun_user['username']).'" <'.$pun_user['email'].'>')) {
-            \wap_message($lang_misc['E-mail send error']);
+            \wap_message($lang_misc['E-mail send error'], 500);
         }
 
         \wap_redirect($_POST['redirect_url']);
@@ -140,7 +140,7 @@ if ('markread' === $action) {
     exit;
 } elseif (isset($_GET['report'])) {
     if ($pun_user['is_guest']) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     $post_id = (int) $_GET['report'];
@@ -199,7 +199,7 @@ if ('markread' === $action) {
         }
 
         if ($report_mail_failed && 1 == $pun_config['o_report_method']) {
-            \wap_message($lang_misc['E-mail send error']);
+            \wap_message($lang_misc['E-mail send error'], 500);
         }
 
         \wap_redirect('viewtopic.php?pid='.$post_id.'#p'.$post_id);
@@ -218,7 +218,7 @@ if ('markread' === $action) {
     exit;
 } elseif (isset($_GET['subscribe'])) {
     if ($pun_user['is_guest'] || 1 != $pun_config['o_subscriptions']) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     $topic_id = (int) $_GET['subscribe'];
@@ -248,7 +248,7 @@ if ('markread' === $action) {
     \wap_redirect('viewtopic.php?id='.$topic_id);
 } elseif (isset($_GET['unsubscribe'])) {
     if ($pun_user['is_guest'] || 1 != $pun_config['o_subscriptions']) {
-        \wap_message($lang_common['No permission']);
+        \wap_message($lang_common['No permission'], 403);
     }
 
     $topic_id = (int) $_GET['unsubscribe'];

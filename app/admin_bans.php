@@ -11,7 +11,7 @@ require PUN_ROOT.'include/common_admin.php';
 include PUN_ROOT.'lang/Russian/admin.php';
 
 if ($pun_user['g_id'] > PUN_MOD || (PUN_MOD == $pun_user['g_id'] && !$pun_config['p_mod_ban_users'])) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Add/edit a ban (stage 1)
@@ -33,7 +33,7 @@ if (isset($_REQUEST['add_ban']) || isset($_GET['edit_ban'])) {
             if ($db->num_rows($result)) {
                 [$group_id, $ban_user, $ban_email] = $db->fetch_row($result);
             } else {
-                \message($lang_admin['bans_id_no']);
+                \message($lang_admin['bans_id_no'], 404);
             }
         } else {
             // Otherwise the username is in POST
@@ -47,7 +47,7 @@ if (isset($_REQUEST['add_ban']) || isset($_GET['edit_ban'])) {
                 if ($db->num_rows($result)) {
                     [$user_id, $group_id, $ban_user, $ban_email] = $db->fetch_row($result);
                 } else {
-                    \message($lang_admin['bans_name_no']);
+                    \message($lang_admin['bans_name_no'], 404);
                 }
             }
         }

@@ -7,7 +7,7 @@ require PUN_ROOT.'include/common.php';
 require PUN_ROOT.'include/common_admin.php';
 
 if ($pun_user['g_id'] > PUN_ADMIN) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 if (isset($_POST['show_errors']) || isset($_POST['delete_orphans']) || isset($_POST['delete_thumbnails']) || isset($_POST['fix_counters'])) {
@@ -24,79 +24,79 @@ if (isset($_POST['save'])) {
 
     // Error checking
     if (!$form['upload_path']) {
-        \message('You must enter an upload path.', true);
+        \message('You must enter an upload path.', 400, true);
     }
 
     $upload_path = PUN_ROOT.$form['upload_path'];
     if (false === \realpath($upload_path)) {
-        \message('Upload path you entered is not a valid directory.', true);
+        \message('Upload path you entered is not a valid directory.', 400, true);
     }
 
     if (!$form['thumb_path']) {
-        \message('You must enter a thumbnail path.', true);
+        \message('You must enter a thumbnail path.', 400, true);
     }
 
     if (!\is_writable($upload_path)) {
-        \message('Upload path is not writable.', true);
+        \message('Upload path is not writable.', 400, true);
     }
 
     if (!\is_dir($upload_path)) {
-        \message('Upload path you entered is not a valid directory.', true);
+        \message('Upload path you entered is not a valid directory.', 400, true);
     }
 
     $thumb_path = PUN_PUBLIC_ROOT.$form['thumb_path'];
     if (false === \realpath($thumb_path)) {
-        \message('Thumbnail path you entered is not a valid directory.', true);
+        \message('Thumbnail path you entered is not a valid directory.', 400, true);
     }
 
     if (!\is_writable($thumb_path)) {
-        \message('Thumbnail path is not writable.', true);
+        \message('Thumbnail path is not writable.', 400, true);
     }
 
     if (!\is_dir($thumb_path)) {
-        \message('Thumbnail path you entered is not a valid directory.', true);
+        \message('Thumbnail path you entered is not a valid directory.', 400, true);
     }
 
     $form['max_width'] = (int) $form['max_width'];
     if ($form['max_width'] < 1) {
-        \message('Invalid maximum image width.', true);
+        \message('Invalid maximum image width.', 400, true);
     }
 
     $form['max_height'] = (int) $form['max_height'];
     if ($form['max_height'] < 1) {
-        \message('Invalid maximum image height.', true);
+        \message('Invalid maximum image height.', 400, true);
     }
 
     $form['max_size'] = (int) $form['max_size'];
     if ($form['max_size'] < 1) {
-        \message('Invalid maximum image size.', true);
+        \message('Invalid maximum image size.', 400, true);
     }
 
     $form['thumb_width'] = (int) $form['thumb_width'];
     if ($form['thumb_width'] < 1) {
-        \message('Invalid thumbnail width.', true);
+        \message('Invalid thumbnail width.', 400, true);
     }
 
     $form['thumb_height'] = (int) $form['thumb_height'];
     if ($form['thumb_height'] < 1) {
-        \message('Invalid thumbnail height.', true);
+        \message('Invalid thumbnail height.', 400, true);
     }
 
     $form['preview_width'] = (int) $form['preview_width'];
     if ($form['preview_width'] < 1) {
-        \message('Invalid preview width.', true);
+        \message('Invalid preview width.', 400, true);
     }
 
     $form['preview_height'] = (int) $form['preview_height'];
     if ($form['preview_height'] < 1) {
-        \message('Invalid preview height.', true);
+        \message('Invalid preview height.', 400, true);
     }
 
     $form['first_only'] = (isset($form['first_only']) && 1 == $form['first_only']) ? 1 : 0;
 
     $form['max_post_files'] = (int) $form['max_post_files'];
     if ($form['max_post_files'] < 1) {
-        \message('Invalid maximum files per post.', true);
+        \message('Invalid maximum files per post.', 400, true);
     }
 
     $form['allowed_ext'] = \strtolower($form['allowed_ext']);

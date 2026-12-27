@@ -3,7 +3,7 @@
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 if (!isset($_GET['aid'])) {
@@ -26,7 +26,7 @@ if (!$result_attach) {
     \error('Unable to fetch if there were any attachments to the post', __FILE__, __LINE__, $db->error());
 }
 if (!$db->num_rows($result_attach)) {
-    \error('There are no attachment or access denied', __FILE__, __LINE__);
+    \message($lang_common['Bad request'], 404);
 }
 
 [$file, $location, $poster_id, $moderators, $file_download] = $db->fetch_row($result_attach);
@@ -50,12 +50,12 @@ if (!$can_download && !($poster_id == $pun_user['id'])) {
         // show noaccess icon instead of image
         \download(\pun_public_path($pun_config['file_thumb_path'].'err_access.gif'), 'err_access.gif');
     } else {
-        \message('Access denied');
+        \message($lang_common['No permission'], 403);
     }
 }
 
 if (!\is_file(PUN_ROOT.$location)) {
-    \error($location.' - this file does not exist', __FILE__, __LINE__);
+    \message($lang_common['Bad request'], 404);
 }
 
 $resultUpdate = $db->query('UPDATE `'.$db->prefix.'attachments` SET `downloads` = `downloads` + 1 WHERE `id`='.$aid);

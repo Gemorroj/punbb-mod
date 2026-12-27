@@ -4,7 +4,7 @@
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $id = isset($_GET['id']) ? (int) ($_GET['id']) : 0;
@@ -38,7 +38,7 @@ $is_topic_post = ($id == $topic_post_id) ? true : false;
 
 // Do we have permission to edit this post?
 if ((!$pun_user['g_delete_posts'] || (!$pun_user['g_delete_topics'] && $is_topic_post) || $cur_post['poster_id'] != $pun_user['id'] || 1 == $cur_post['closed']) && !$is_admmod) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Load the delete.php language file

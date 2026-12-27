@@ -9,7 +9,7 @@ require PUN_ROOT.'include/common.php';
 require PUN_ROOT.'include/common_admin.php';
 
 if ($pun_user['g_id'] > PUN_MOD) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // The plugin to load should be supplied via GET
@@ -21,12 +21,12 @@ if (!@\preg_match('/^AM?P_(\w*?)\.php$/i', $plugin)) {
 // AP_ == Admins only, AMP_ == admins and moderators
 $prefix = \substr($plugin, 0, \strpos($plugin, '_'));
 if (PUN_MOD == $pun_user['g_id'] && 'AP' == $prefix) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Make sure the file actually exists
 if (!\file_exists(PUN_ROOT.'plugins/'.$plugin)) {
-    \message('Plugin "'.$plugin.'" not found');
+    \message('Plugin "'.$plugin.'" not found', 404);
 }
 
 // Construct REQUEST_URI if it isn't set
@@ -43,7 +43,7 @@ require_once PUN_ROOT.'header.php';
 // get the "blank page of death".
 include PUN_ROOT.'plugins/'.$plugin;
 if (!\defined('PUN_PLUGIN_LOADED')) {
-    \message('Plugin "'.$plugin.'" not loaded');
+    \message('Plugin "'.$plugin.'" not loaded', 500);
 }
 
 // Output the clearer div

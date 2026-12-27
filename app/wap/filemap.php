@@ -7,7 +7,7 @@ require \pun_lang_path('fileup.php');
 require PUN_ROOT.'include/attach/file_upload.php';
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $page_title = $pun_config['o_board_title'].' / '.$lang_common['Attachments'];
@@ -32,7 +32,7 @@ if ($user_id) {
         \error('Unable to fetch user info', __FILE__, __LINE__, $db->error());
     }
     if (!$db->num_rows($result)) {
-        \message('No user by that ID registered.');
+        \message('No user by that ID registered.', 404);
     }
     $user = $db->fetch_assoc($result);
 }

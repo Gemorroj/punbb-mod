@@ -158,7 +158,8 @@ final class HttpTest extends TestCase
         foreach (\array_unique($paths) as $path) {
             $response = HttpClient::request($this->baseUrl.$path);
             self::assertNotNull($response, 'No response for '.$path);
-            self::assertLessThan(400, $response->status, 'Route is not available: '.$path);
+            self::assertNotSame(404, $response->status, 'Route is not available: '.$path);
+            self::assertLessThan(500, $response->status, 'Route failed: '.$path);
         }
     }
 
@@ -177,12 +178,12 @@ final class HttpTest extends TestCase
         self::assertStringContainsString('SameSite=Lax', $setCookie);
     }
 
-    public function testErrorPageReturns500AndHidesDetailsWithoutDebug(): void
+    public function testMissingAttachmentReturns404AndHidesDetailsWithoutDebug(): void
     {
         $response = HttpClient::request($this->baseUrl.'/download.php?aid=999999');
         self::assertNotNull($response);
-        self::assertSame(500, $response->status);
-        self::assertStringContainsString('An error was encountered', $response->body);
+        self::assertSame(404, $response->status);
+        self::assertStringNotContainsString('An error was encountered', $response->body);
 
         $debug = \getenv('FORUM_DEBUG');
         $debugEnabled = \is_string($debug) && \in_array(\strtolower($debug), ['1', 'true', 'yes', 'on'], true);
@@ -190,6 +191,23 @@ final class HttpTest extends TestCase
             self::assertStringNotContainsString('Failed query', $response->body);
             self::assertStringNotContainsString('Database reported', $response->body);
             self::assertStringNotContainsString(PUN_ROOT, $response->body);
+        }
+    }
+
+    public function testMessagePagesReturnExpectedErrorStatuses(): void
+    {
+        $cases = [
+            '/viewtopic.php' => 400,
+            '/wap/viewtopic.php' => 400,
+            '/admin_index.php' => 403,
+            '/wap/message_list.php' => 403,
+            '/filemap.php?user_id=999999999' => 404,
+        ];
+
+        foreach ($cases as $path => $status) {
+            $response = HttpClient::request($this->baseUrl.$path);
+            self::assertNotNull($response, 'No response for '.$path);
+            self::assertSame($status, $response->status, 'Unexpected status for '.$path);
         }
     }
 

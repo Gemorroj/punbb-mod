@@ -6,7 +6,7 @@ require PUN_ROOT.'include/common.php';
 // by all moderators and admins.
 if (isset($_GET['get_host'])) {
     if ($pun_user['g_id'] > PUN_MOD) {
-        \message($lang_common['No permission']);
+        \message($lang_common['No permission'], 403);
     }
 
     // Is get_host an IP address or a post ID?
@@ -72,7 +72,7 @@ $moderators = $db->result($result);
 $mods_array = ($moderators) ? \unserialize($moderators, ['allowed_classes' => false]) : [];
 
 if (PUN_ADMIN != $pun_user['g_id'] && (PUN_MOD != $pun_user['g_id'] || !\array_key_exists($pun_user['username'], $mods_array))) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 // Load the misc.php language file

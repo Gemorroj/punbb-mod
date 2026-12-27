@@ -4,7 +4,7 @@
 require PUN_ROOT.'include/common.php';
 
 if ($pun_user['is_guest'] || !$pun_user['g_pm']) {
-    \wap_message($lang_common['No permission']);
+    \wap_message($lang_common['No permission'], 403);
 }
 
 $id = (int) ($_GET['id'] ?? 0);
@@ -31,7 +31,7 @@ $cur_post = $db->fetch_assoc($result);
 
 // Check permissions
 if ($cur_post['owner'] != $pun_user['id']) {
-    \wap_message($lang_common['No permission']);
+    \wap_message($lang_common['No permission'], 403);
 }
 
 if (isset($_POST['delete'])) {

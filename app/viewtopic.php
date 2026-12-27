@@ -10,7 +10,7 @@ require PUN_ROOT.'include/attach/file_upload.php';
 require \pun_lang_path('post.php');
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $id = isset($_GET['id']) ? (int) ($_GET['id']) : 0;

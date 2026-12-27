@@ -4,11 +4,11 @@
 require_once PUN_ROOT.'include/common.php';
 
 if (!$pun_config['o_pms_enabled'] || !$pun_user['g_pm']) {
-    \wap_message($lang_common['No permission']);
+    \wap_message($lang_common['No permission'], 403);
 }
 
 if ($pun_user['is_guest']) {
-    \wap_message($lang_common['Login required']);
+    \wap_message($lang_common['Login required'], 403);
 }
 
 // Load the message.php language file
@@ -120,7 +120,7 @@ if ($box < 2) {
         $cur_post = $db->fetch_assoc($result);
 
         if ($owner != $pun_user['id']) {
-            \wap_message($lang_common['No permission']);
+            \wap_message($lang_common['No permission'], 403);
         }
 
         if (!$cur_post['showed']) {

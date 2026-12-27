@@ -11,9 +11,9 @@ require_once \pun_lang_path('search.php');
 require_once PUN_ROOT.'include/parser.php';
 
 if (!$pun_user['g_read_board']) {
-    \wap_message($lang_common['No view']);
+    \wap_message($lang_common['No view'], 403);
 } elseif (!$pun_user['g_search']) {
-    \wap_message($lang_search['No search permission']);
+    \wap_message($lang_search['No search permission'], 403);
 }
 
 // Figure out what to do :-)
@@ -95,7 +95,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
 
             unset($temp);
         } else {
-            \wap_message($lang_search['No hits']);
+            \wap_message($lang_search['No hits'], 200);
         }
     } else {
         $keyword_results = $author_results = [];
@@ -120,7 +120,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $keywords_array = \explode(' ', $keywords);
 
                 if (!$keywords_array) {
-                    \wap_message($lang_search['No hits']);
+                    \wap_message($lang_search['No hits'], 200);
                 }
 
                 foreach ($keywords_array as $i => $word) {
@@ -245,7 +245,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
             }
 
             if (!$search_ids) {
-                \wap_message($lang_search['No hits']);
+                \wap_message($lang_search['No hits'], 200);
             }
 
             if ('topics' === $show_as) {
@@ -301,7 +301,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
             // If it's a search for new posts
             if ('show_new' == $action) {
                 if ($pun_user['is_guest']) {
-                    \wap_message($lang_common['No permission']);
+                    \wap_message($lang_common['No permission'], 403);
                 }
 
                 $result = $db->query('
@@ -319,7 +319,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $num_hits = $db->num_rows($result);
 
                 if (!$num_hits) {
-                    \wap_message($lang_search['No new posts']);
+                    \wap_message($lang_search['No new posts'], 200);
                 }
             } elseif ('show_24h' == $action) {
                 // If it's a search for todays posts
@@ -338,7 +338,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $num_hits = $db->num_rows($result);
 
                 if (!$num_hits) {
-                    \wap_message($lang_search['No recent posts']);
+                    \wap_message($lang_search['No recent posts'], 200);
                 }
             } elseif ('show_user' == $action) {
                 // If it's a search for posts by a specific user ID
@@ -358,7 +358,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $num_hits = $db->num_rows($result);
 
                 if (!$num_hits) {
-                    \wap_message($lang_search['No user posts']);
+                    \wap_message($lang_search['No user posts'], 200);
                 }
             } elseif ('show_subscriptions' == $action) {
                 // If it's a search for subscribed topics
@@ -380,7 +380,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $num_hits = $db->num_rows($result);
 
                 if (!$num_hits) {
-                    \wap_message($lang_search['No subscriptions']);
+                    \wap_message($lang_search['No subscriptions'], 200);
                 }
             } else {
                 // If it's a search for unanswered posts
@@ -399,7 +399,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
                 $num_hits = $db->num_rows($result);
 
                 if (!$num_hits) {
-                    \wap_message($lang_search['No unanswered']);
+                    \wap_message($lang_search['No unanswered'], 200);
                 }
             }
 
@@ -567,7 +567,7 @@ if ('' !== $action || isset($_GET['search_id'])) {
 
         exit;
     }
-    \wap_message($lang_search['No hits']);
+    \wap_message($lang_search['No hits'], 200);
 }
 
 $result = $db->query('

@@ -15,7 +15,7 @@ require \pun_lang_path('post.php');
 require \pun_lang_path('pms.php');
 
 if (!$pun_user['g_read_board']) {
-    \wap_message($lang_common['No view']);
+    \wap_message($lang_common['No view'], 403);
 }
 
 $pid = isset($_GET['id']) ? (int) ($_GET['id']) : 0;

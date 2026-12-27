@@ -11,7 +11,7 @@ require PUN_ROOT.'include/common_admin.php';
 include PUN_ROOT.'lang/Russian/admin.php';
 
 if ($pun_user['g_id'] > PUN_MOD) {
-    \message($lang_common['No permission']);
+    \message($lang_common['No permission'], 403);
 }
 
 $action = $_GET['action'] ?? null;
@@ -19,7 +19,7 @@ $action = $_GET['action'] ?? null;
 if ('phpinfo' === $action && PUN_ADMIN == $pun_user['g_id']) {
     // Is phpinfo() a disabled function?
     if (\str_contains(\strtolower((string) @\ini_get('disable_functions')), 'phpinfo')) {
-        \message($lang_admin['phpinfo']);
+        \message($lang_admin['phpinfo'], 200);
     }
 
     \phpinfo();
@@ -45,9 +45,9 @@ if ('phpinfo' === $action && PUN_ADMIN == $pun_user['g_id']) {
     }
 
     if (!$errors) {
-        \message('Tables Optimized ('.$optimizedCount.' tables processed)');
+        \message('Tables Optimized ('.$optimizedCount.' tables processed)', 200);
     } else {
-        \message('Tables NOT Optimized. Success: '.$optimizedCount.', Errors: '.\count($errors).' ('.\htmlspecialchars(\implode('; ', $errors), \ENT_NOQUOTES).')');
+        \message('Tables NOT Optimized. Success: '.$optimizedCount.', Errors: '.\count($errors).' ('.\htmlspecialchars(\implode('; ', $errors), \ENT_NOQUOTES).')', 200);
     }
 }
 

@@ -3,7 +3,7 @@
 require PUN_ROOT.'include/common.php';
 
 if (!$pun_user['g_read_board']) {
-    \message($lang_common['No view']);
+    \message($lang_common['No view'], 403);
 }
 
 $to = isset($_GET['to']) ? (int) ($_GET['to']) : 0;
