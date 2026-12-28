@@ -209,8 +209,6 @@ sudo -u frankenphp env \
 ```bash
 cat > /etc/frankenphp/Caddyfile <<'CADDY'
 {
-    email robot@wapinet.ru
-
     frankenphp {
         num_threads 4
         max_threads 8
