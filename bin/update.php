@@ -312,6 +312,20 @@ if ('0.7.0' == $version) {
     }
 }
 
+if ('0.7.1' == $version) {
+    $query = $db->query('ALTER TABLE `attachments` ADD INDEX `attachments_topic_post_idx` (`topic_id`, `post_id`)');
+    if (!$query) {
+        $errors[] = \var_export($db->error(), true);
+    } else {
+        $query = $db->query('UPDATE `config` SET `conf_value` = "0.7.2" WHERE `config`.`conf_name` = "o_show_version" LIMIT 1 ;');
+        if (!$query) {
+            $errors[] = \var_export($db->error(), true);
+        }
+
+        $version = '0.7.2';
+    }
+}
+
 if (!$errors) {
     foreach (['uploaded', 'uploads_conf', 'uploads_types'] as $legacyUploadsTable) {
         $query = $db->query('DROP TABLE IF EXISTS `'.$db->prefix.$legacyUploadsTable.'`');
