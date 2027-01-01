@@ -9,7 +9,7 @@
 <body>
     <div id="punwrap">
         <div id="helpfile" class="pun">
-            <pun_main>
+            <pun_announcement><pun_main>
         </div>
     </div>
 </body>

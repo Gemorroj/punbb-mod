@@ -9,6 +9,8 @@ $lang_common = [
     'Bad request' => 'Bad request. The link you followed is incorrect or outdated.',
     'No view' => 'You do not have permission to view these forums.',
     'No permission' => 'You do not have permission to access this page.',
+    'Read only' => 'The forum is in read-only mode.',
+    'Read only title' => 'Read only',
     'Bad referrer' => 'Bad HTTP_REFERER. You were referred to this page from an unauthorized source. If the problem persists please make sure that "Base URL" is correctly set in Admin/Options and that you are visiting the forum by navigating to that URL. More information regarding the referrer check can be found in the PunBB documentation.',
 
     // Topic/forum indicators

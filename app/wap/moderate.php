@@ -97,6 +97,7 @@ if (isset($_GET['tid'])) {
         }
 
         if (isset($_POST['delete_posts_comply'])) {
+            \pun_require_writable();
             // confirm_referrer('moderate.php');
             if (\preg_match('/[^0-9,]/', $posts)) {
                 \wap_message($lang_common['Bad request']);
@@ -237,6 +238,7 @@ if (isset($_GET['tid'])) {
 // Move one or more topics
 if (isset($_REQUEST['move_topics']) || isset($_POST['move_topics_to'])) {
     if (isset($_POST['move_topics_to'])) {
+        \pun_require_writable();
         // confirm_referrer('moderate.php');
 
         if (\preg_match('/[^0-9,]/', $_POST['topics'])) {
@@ -341,6 +343,7 @@ if (isset($_REQUEST['delete_topics']) || isset($_POST['delete_topics_comply'])) 
     }
 
     if (isset($_POST['delete_topics_comply'])) {
+        \pun_require_writable();
         // confirm_referrer('moderate.php');
 
         if (\preg_match('/[^0-9,]/', $topics)) {
@@ -422,6 +425,7 @@ if (isset($_REQUEST['delete_topics']) || isset($_POST['delete_topics_comply'])) 
     exit;
 }
 if (isset($_REQUEST['open']) || isset($_REQUEST['close'])) {
+    \pun_require_writable();
     // Open or close one or more topics
     $action = (isset($_REQUEST['open'])) ? 0 : 1;
 
@@ -458,6 +462,7 @@ if (isset($_REQUEST['open']) || isset($_REQUEST['close'])) {
         \wap_redirect('viewtopic.php?id='.$topic_id);
     }
 } elseif (isset($_GET['stick'])) {
+    \pun_require_writable();
     // Stick a topic
 
     // confirm_referrer('viewtopic.php');
@@ -472,6 +477,7 @@ if (isset($_REQUEST['open']) || isset($_REQUEST['close'])) {
 
     \wap_redirect('viewtopic.php?id='.$stick);
 } elseif (isset($_GET['unstick'])) {
+    \pun_require_writable();
     // Unstick a topic
 
     // confirm_referrer('viewtopic.php');

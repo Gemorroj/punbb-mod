@@ -146,17 +146,17 @@ $tpl_main = \str_replace('<pun_status>', $tpl_temp, $tpl_main);
 // END SUBST - <pun_status>
 
 // START SUBST - <pun_announcement>
+$announcement = '';
 if (1 == $pun_config['o_announcement']) {
-    \ob_start();
-
-    echo '<div id="announce" class="block"><h2><span>'.$lang_common['Announcement'].'</span></h2><div class="box"><div class="inbox"><div>'.$pun_config['o_announcement_message'].'</div></div></div></div>';
-
-    $tpl_temp = \trim(\ob_get_contents());
-    $tpl_main = \str_replace('<pun_announcement>', $tpl_temp, $tpl_main);
-    \ob_end_clean();
-} else {
-    $tpl_main = \str_replace('<pun_announcement>', '', $tpl_main);
+    $announcement .= '<div id="announce" class="block"><h2><span>'.$lang_common['Announcement'].'</span></h2><div class="box"><div class="inbox"><div>'.$pun_config['o_announcement_message'].'</div></div></div></div>';
 }
+
+$readOnlyMessage = \pun_read_only_message();
+if ('' !== $readOnlyMessage) {
+    $announcement .= '<div id="read_only" class="block"><h2><span>'.$lang_common['Read only title'].'</span></h2><div class="box"><div class="inbox"><div>'.$readOnlyMessage.'</div></div></div></div>';
+}
+
+$tpl_main = \str_replace('<pun_announcement>', $announcement, $tpl_main);
 // END SUBST - <pun_announcement>
 
 // START SUBST - <pun_main>

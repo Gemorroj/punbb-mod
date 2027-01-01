@@ -89,6 +89,7 @@ if ((!$pun_user['g_delete_posts']
 }
 
 if (isset($_POST['delete'])) {
+    \pun_require_writable();
     require_once PUN_ROOT.'include/search_idx.php';
 
     if ($is_topic_post) {

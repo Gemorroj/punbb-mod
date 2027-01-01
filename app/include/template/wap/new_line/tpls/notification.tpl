@@ -36,3 +36,9 @@
         <a href="message_list.php">{$lang_pms.$Full_inbox}</a>
     </div>
 {/if}
+
+{if $read_only_message}
+    <div class="msg">
+        {$read_only_message}
+    </div>
+{/if}

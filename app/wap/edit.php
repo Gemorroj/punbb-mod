@@ -157,6 +157,7 @@ if (isset($_POST['form_sent'])) {
 
     // Did everything go according to plan?
     if (!$errors && !isset($_POST['preview'])) {
+        \pun_require_writable();
         $edited_sql = (!isset($_POST['silent']) || !$is_admmod) ? $edited_sql = ', edited='.\time().', edited_by=\''.$db->escape($pun_user['username']).'\'' : '';
 
         include PUN_ROOT.'include/search_idx.php';

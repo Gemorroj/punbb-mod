@@ -45,6 +45,7 @@ if ((!$pun_user['g_delete_posts'] || (!$pun_user['g_delete_topics'] && $is_topic
 require \pun_lang_path('delete.php');
 
 if (isset($_POST['delete'])) {
+    \pun_require_writable();
     /*
     if($is_admmod)
     {confirm_referrer('delete.php');}

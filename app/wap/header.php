@@ -14,6 +14,7 @@ $smarty->assign('pun_config', $pun_config);
 $smarty->assign('pun_user', $pun_user);
 $smarty->assign('date_format', '%Y.%m.%d %H:%I');
 $smarty->assign('lang_common', $lang_common);
+$smarty->assign('read_only_message', \pun_read_only_message());
 $smarty->assign('basename', pun_current_script());
 $smarty->assign('current_path', pun_current_path());
 

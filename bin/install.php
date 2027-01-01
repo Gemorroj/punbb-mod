@@ -137,6 +137,8 @@ $db->query("INSERT INTO `config` (`conf_name`, `conf_value`) VALUES
 ('o_rules_message', 'Правил нет =)'),
 ('o_maintenance', '0'),
 ('o_maintenance_message', 'Форум на ремонте, зайдите позднее<br />'),
+('o_read_only', '0'),
+('o_read_only_message', NULL),
 ('p_mod_edit_users', '1'),
 ('p_mod_rename_users', '0'),
 ('p_mod_change_passwords', '0'),

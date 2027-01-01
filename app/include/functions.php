@@ -135,6 +135,32 @@ function pun_current_path(): string
     return \defined('PUN_CURRENT_PATH') ? PUN_CURRENT_PATH : '';
 }
 
+function pun_require_writable(): void
+{
+    global $pun_config, $lang_common;
+
+    if (!empty($pun_config['o_read_only'])) {
+        if (\pun_is_wap()) {
+            \wap_message($lang_common['Read only'], 403);
+        }
+
+        \message($lang_common['Read only'], 403);
+    }
+}
+
+function pun_read_only_message(): string
+{
+    global $pun_config;
+
+    if (empty($pun_config['o_read_only']) || empty($pun_config['o_read_only_message'])) {
+        return '';
+    }
+
+    require_once PUN_ROOT.'include/parser.php';
+
+    return \parse_message($pun_config['o_read_only_message'], 0);
+}
+
 // Cookie stuff!
 function check_cookie(&$pun_user): void
 {

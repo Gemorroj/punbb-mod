@@ -219,6 +219,7 @@ if (isset($_POST['form_sent'])) {
 
     // Did everything go according to plan?
     if (!$errors && !isset($_POST['preview'])) {
+        \pun_require_writable();
         // MERGE POSTS BEGIN
         $merged = false;
         if (isset($_POST['merge'])) {

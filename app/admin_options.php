@@ -134,6 +134,14 @@ if (@$_POST['form_sent']) {
     $db->query('UPDATE `'.$db->prefix.'config` SET `conf_value`="'.(int) $form['poll'].'" WHERE conf_name="poll_enabled"') || \error('Unable to update board config', __FILE__, __LINE__, $db->error());
     unset($form['poll']);
 
+    $readOnlyValue = empty($form['read_only']) ? 'NULL' : '"1"';
+    $db->query('INSERT INTO `'.$db->prefix.'config` (`conf_name`, `conf_value`) VALUES ("o_read_only", '.$readOnlyValue.') ON DUPLICATE KEY UPDATE `conf_value`=VALUES(`conf_value`)') || \error('Unable to update board config', __FILE__, __LINE__, $db->error());
+
+    $readOnlyMessage = isset($form['read_only_message']) ? \pun_linebreaks($form['read_only_message']) : '';
+    $readOnlyMessageValue = '' === $readOnlyMessage ? 'NULL' : '"'.$db->escape($readOnlyMessage).'"';
+    $db->query('INSERT INTO `'.$db->prefix.'config` (`conf_name`, `conf_value`) VALUES ("o_read_only_message", '.$readOnlyMessageValue.') ON DUPLICATE KEY UPDATE `conf_value`=VALUES(`conf_value`)') || \error('Unable to update board config', __FILE__, __LINE__, $db->error());
+    unset($form['read_only'], $form['read_only_message']);
+
     if ($form['timeout_online'] >= $form['timeout_visit']) {
         \message($lang_admin['options_timeout_online']);
     }
@@ -1044,6 +1052,38 @@ echo '/> <strong>Нет</strong>
                         <textarea name="form[announcement_message]" rows="5"
                                   cols="55"><?php echo \pun_htmlspecialchars($pun_config['o_announcement_message']); ?></textarea>
                         <span>Этот текст не пре-обрабатывается как обычные сообщения и может содержать HTML.</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </fieldset>
+</div>
+<div class="inform">
+    <fieldset>
+        <legend>Только для чтения</legend>
+        <div class="infldset">
+            <table class="aligntop" cellspacing="0">
+                <tr>
+                    <th scope="row"><a name="read_only">Режим только для чтения</a></th>
+                    <td>
+                        <input type="radio" name="form[read_only]"
+                               value="1"<?php if (!empty($pun_config['o_read_only'])) {
+                                   echo ' checked="checked"';
+                               } ?> />&#160;<strong>Да</strong>&#160;
+                        &#160;<input type="radio" name="form[read_only]"
+                                     value="0"<?php if (empty($pun_config['o_read_only'])) {
+                                         echo ' checked="checked"';
+                                     } ?> />
+                        <strong>Нет</strong>
+                        <span>Запрещает всем пользователям, включая администраторов, создавать, изменять и удалять темы и сообщения (включая вложения). Чтение форума и админ-панель остаются доступны.</span>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Сообщение в режиме только для чтения</th>
+                    <td>
+                        <textarea name="form[read_only_message]" rows="5"
+                                  cols="55"><?php echo \pun_htmlspecialchars($pun_config['o_read_only_message'] ?? ''); ?></textarea>
+                        <span>Показывается вверху форума, пока включён режим только для чтения. Поддерживается BBCode.</span>
                     </td>
                 </tr>
             </table>
