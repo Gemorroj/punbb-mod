@@ -150,7 +150,7 @@ function pun_require_writable(): void
 
 function pun_read_only_message(): string
 {
-    global $pun_config;
+    global $pun_config, $smiley_text, $smiley_img;
 
     if (empty($pun_config['o_read_only']) || empty($pun_config['o_read_only_message'])) {
         return '';
